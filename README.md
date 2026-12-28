@@ -16,7 +16,7 @@ Ready for review. The original stays the reference until its owner accepts this 
 | Command line, HTTP and MCP | Match the original's 34 frozen exchanges |
 | Property tests, CI on Linux, Windows and macOS | Done |
 | Fixes for the original's defects | None made. They wait for the owner's decision. |
-| An outside world that uses the Lab | Not started |
+| An outside world that uses the Lab | Version 1, in its own repository: [bitcoin-lab-world](https://github.com/newsbubbles/bitcoin-lab-world) |
 
 ## Where to start a review
 
@@ -26,7 +26,7 @@ Ready for review. The original stays the reference until its owner accepts this 
 4. [`docs/architecture/architecture.md`](docs/architecture/architecture.md): layers and the seams for an outside world.
 5. [`docs/semantics/state-and-inputs.md`](docs/semantics/state-and-inputs.md): what each number means, its limits and the refusals.
 6. [`docs/reviews/`](docs/reviews/): answers to reviews.
-7. [`docs/architecture/embody-world-proposal.md`](docs/architecture/embody-world-proposal.md): the planned Embody world. A proposal, not built.
+7. [`docs/architecture/embody-world-proposal.md`](docs/architecture/embody-world-proposal.md): the design of the Embody world. Version 1 is built in [bitcoin-lab-world](https://github.com/newsbubbles/bitcoin-lab-world).
 8. `src/bitcoin_lab/engine/step.py`: the only place where a new market state is made.
 
 ## Run it

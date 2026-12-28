@@ -1,6 +1,6 @@
 # Proposal: an economic world in Embody that uses the Lab
 
-Status: proposal. Nothing here is built. It waits for the owner's decisions, listed at the end.
+Status: the owner approved revision 5, and version 1 is built in [bitcoin-lab-world](https://github.com/newsbubbles/bitcoin-lab-world). The text below is the design as it was approved. Version 1 follows the recommendations at the end. A body-harness seat has not yet taken the blind test.
 
 The world is a paper simulation in its own repository. It has no market connection, no credentials and no real orders. Its results are consequences of stated assumptions. They are not forecasts, and no number in it is an estimate of the real market.
 
