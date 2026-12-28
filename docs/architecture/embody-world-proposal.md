@@ -6,7 +6,7 @@ The world is a paper simulation in its own repository. It has no market connecti
 
 Embody facts below were read from its code and documents at commit `b7cc9a7`.
 
-Revision 4. Revision 2 came after the [research review](https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-28-research-response-world-proposal-ed8bae9.md) and [our reply](../reviews/2026-12-28-response-world.md). The first version said that branches C and D end with the same owners. That was wrong, and it is corrected below. Revision 3 gave the scored researcher a place of its own and a mind that runs on body-harness. Revision 4 starts from what each body can perceive: its own view, the little it can see of others, and locality.
+Revision 5. Revision 2 came after the [research review](https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-28-research-response-world-proposal-ed8bae9.md) and [our reply](../reviews/2026-12-28-response-world.md). The first version said that branches C and D end with the same owners. That was wrong, and it is corrected below. Revision 3 gave the scored researcher a place of its own and a mind that runs on body-harness. Revision 4 starts from what each body can perceive: its own view, the little it can see of others, and locality. Revision 5 follows the [second research review](https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-28-research-response-blind-world-be87c07.md): it corrects what an exact realized cap can prove, and sets the masks and the ranges of the blind test ([our reply](../reviews/2026-12-28-response-blind-world.md)).
 
 ## Recommendation in short
 
@@ -214,7 +214,8 @@ We ran the same shapes on the Lab alone, for 30 days with the default settings, 
 What the branches separate:
 
 - **C and D**: the fund gains the same coins, but from different owners. In C they come from the dealer, in D from the long-term holder. The same announcement and the same gain of one owner do not imply the same market effect.
-- **C2 and D**: price, depth and every cohort total are exactly equal on all 30 days. Only the realized cap and the cost basis differ. On day 10 the realized cap differs by $48.6M, which is 0.005% of it. A researcher who sees prices and holdings cannot tell the two apart, and the correct answer is "not identifiable". One who sees an exact realized cap can. **What is visible decides what can be known.**
+- **C2 and D**: price, depth and every cohort total are exactly equal on all 30 days. In this pair only the realized cap and the cost basis differ. On day 10 the realized cap differs by $48.6M, which is 0.005% of it. A researcher who sees prices and holdings cannot tell the two apart, and the correct answer is "not identifiable". **What is visible decides what can be known.**
+- **An exact realized cap does not always help.** The reviewer found a start from which C2 and D are equal in every value of the Lab on all 30 days: a flat price that equals every cost basis. We ran it, and the whole snapshots are equal. Two different histories can leave the same state. Then only a witness, such as the custodian, can tell which one happened.
 - **E and E0**: a thinner market makes the same purchase move the price more. By itself it also changes the price a little, because it makes the other flows of the day count for more. With every flow set to zero, a thinner market does not move the price.
 
 **Matched nulls matter here.** We used 200 random positions of the generator, spread with SHA-256, because nearby Lab seeds begin with nearly the same draw. The effect of C on day 10 was between +0.914% and +0.920% (5th to 95th percentile) when each run was compared with its own baseline. The day 10 price with no intervention ranged from 1.75% below the start to 1.07% above it. One run without its matched baseline would not show the effect clearly. These ranges describe the model. They are not confidence intervals about a market.
@@ -270,18 +271,49 @@ The actors of the economic world follow written rules in version 1 and need no m
 
 - the Lab's own noise is set to 0, and the random flow is an input made from a 256-bit secret key. This needs no change to the Lab. The limit of 999 seeds comes from an input control of the original, and its generator has only 2^32 positions, so a wider range alone is not enough
 - the opening book and the settings are drawn from declared ranges, and the values stay sealed
+- every secret draw is an HMAC-SHA256 of the key, with a separate name for each purpose
 - digests of requests, snapshots and receipts are sealed too, because a digest confirms a correct guess
+- identifiers, timing and error messages must not depend on the secret. Released numbers are rounded in one fixed way before anything compares them
 - the researcher has no access to the runner's files or its process
 
 **Order of a blind test.**
 
-1. The runner publishes a commitment: a SHA-256 of the sealed truth and a random secret value.
+1. The runner publishes a commitment: a SHA-256 of the sealed truth, written in one fixed form, and a random secret value.
 2. The researcher asks for observations. Each request is recorded.
 3. The researcher sends an answer, which is frozen: a value, a range, or "not identifiable", with the alternatives it considered.
 4. The runner opens the truth, and anyone can check it against the commitment.
 5. The score covers coverage and width of ranges, signs, wrong claims of certainty and correct claims of "not identifiable". A simple baseline gets the same test.
 
-The first blind test is which of A, C, C2 and D happened, under two masks: one without and one with the realized cap. The second is the same question from two bodies: a visitor in the square, and the custodian. If the realized cap is rounded to more than the difference, the correct answer for C2 and D stays "not identifiable".
+**The first blind test** asks which of A, C, C2 and D happened. The researcher knows the Lab's equations, the list of branches, the ranges, the mask and the timing. It does not know the branch, the drawn values, the decisions of the actors or the key. A test that also hides which mechanism is active comes later, as a separate experiment.
+
+The masks, from least to most:
+
+1. Price, depth and all cohort totals.
+2. The same, with the realized cap rounded to $1B, $100M, $10M and $1M.
+3. The same, with the exact realized cap. This is a control. Nobody in a real market sees this number.
+
+After that comes the same question from two bodies: a visitor in the square, and the custodian.
+
+Rounding does not make a clean border. In 200 random opening books, the realized cap of C2 and D differed on day 10 by $0.6M to $391M, and either one could be the higher:
+
+| Rounded to | C2 and D look different | Of these, the real gap is smaller than the rounding |
+|---|---|---|
+| $1M | 199 of 200 | 1 |
+| $10M | 195 | 6 |
+| $100M | 147 | 45 |
+| $1B | 25 | 25 |
+
+So the correct answer is not known from the size of the rounding. The runner calculates it for each case: **the set of all branches that fit the released data within the declared ranges**. The score compares the researcher's set with that set. The exact-equivalence case is always in the test, and cases that cannot be separated are kept, not removed.
+
+The ranges come in tiers. They are experimental. They are not estimates of the real market.
+
+| Tier | Secret | Values |
+|---|---|---|
+| 0 | The event and the background flow | A known opening book and known settings. Includes the exact-equivalence case |
+| 1 | Also the opening book | Price $35k to $65k, one common cost basis $30k to $70k, depth $350M to $850M, background flow of the active cohort within $20M a day. 450 new BTC a day |
+| 2 | Also different holdings and cost bases for each cohort | Only after checks that supply and realized cap agree with the parts |
+
+More settings can vary in a later tier. The ranges are fixed with one set of calibration cases, and the score uses only cases that were not in that set.
 
 ## Observation records
 

@@ -40,7 +40,7 @@ Your question also led us to a second problem, which no permission can fix. **Th
 
 ## One result to add to yours
 
-C2 and D are equal in price, depth and every cohort total on all 30 days, but not in everything. The realized cap differs on day 10 by $48.6M, or 0.005%, because the coins change hands at different prices. So "not identifiable" is true for one mask and false for another. We propose this as the first blind test, with both masks.
+C2 and D are equal in price, depth and every cohort total on all 30 days, but not in everything. The realized cap differs on day 10 by $48.6M, or 0.005%, because the coins change hands at different prices. So "not identifiable" is true for one mask and false for another. (Corrected the same day: this is true for this pair, not in general. See [the next reply](2026-12-28-response-blind-world.md).) We propose this as the first blind test, with both masks.
 
 ## Questions
 

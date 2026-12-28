@@ -6,6 +6,7 @@ Prints the numbers used in docs/architecture/embody-world-proposal.md. Synthetic
 """
 
 import json
+import random
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import replace
@@ -15,7 +16,7 @@ from typing import NamedTuple
 
 from bitcoin_lab.compat.rng import LegacyRng
 from bitcoin_lab.domain.parameters import DEFAULTS, PARAMETERS
-from bitcoin_lab.domain.state import Cohorts, DayInputs, MarketState
+from bitcoin_lab.domain.state import Cohorts, DayInputs, MarketState, Snapshot
 from bitcoin_lab.engine.scenario import initialize
 from bitcoin_lab.engine.step import step
 from bitcoin_lab.receipts import step_receipt
@@ -133,11 +134,60 @@ def show_seed_search() -> None:
     print(f"of {len(paths)} seeds, identified by the first 1 to 5 whole-dollar closes:", *unique)
 
 
+def matching_sale_and_in_kind(
+    settings: Mapping[str, float], flows: list[float]
+) -> list[tuple[Snapshot, Snapshot]]:
+    """C2 and D from the same start and the same background flow. One pair of snapshots a day."""
+    sale = in_kind = initialize({**DEFAULTS, **settings})
+    pairs = []
+    for day, flow in enumerate(flows, start=1):
+        usd = 500.0 if day == GATE else 0.0
+        same = DayInputs(day, issuance_btc=ISSUANCE_BTC, active_usd_m=flow)
+        sale = step(sale, replace(same, etf_usd_m=usd, sticky_usd_m=-usd)).snapshot
+        in_kind = step(in_kind, replace(same, otc_usd_m=usd)).snapshot
+        pairs.append((sale, in_kind))
+    return pairs
+
+
+def show_exact_equivalence() -> None:
+    """The reviewer's counterexample: two different routes and no number in the Lab that tells them apart."""
+    settings = {"price0": 45e3, "rc0": 45e3, "noise": 0, "miner": 0, "feedback": 0, "hedge": 0, "leak": 0}
+    pairs = matching_sale_and_in_kind(settings, [0.0] * DAYS)
+    print("C2 and D, flat price equal to every cost basis, whole snapshots equal on:", end=" ")
+    print(sum(a == b for a, b in pairs), "of", len(pairs), "days")
+
+
+def show_realized_cap_precision() -> None:
+    """How often a rounded realized cap separates C2 from D when the opening book varies."""
+    gaps = []
+    for i in range(STARTS):
+        draw = random.Random(int.from_bytes(sha256(f"world-branches cap {i}".encode()).digest(), "big"))
+        settings = {
+            "price0": draw.uniform(35e3, 65e3),
+            "rc0": draw.uniform(30e3, 70e3),
+            "depth": draw.uniform(350, 850),
+            "noise": 0,
+            "leak": 0,
+        }
+        a, b = matching_sale_and_in_kind(settings, [draw.uniform(-20, 20) for _ in range(GATE)])[-1]
+        gaps.append((a.state.realized_cap_usd, b.state.realized_cap_usd))
+    sizes = sorted(abs(a - b) / 1e6 for a, b in gaps)
+    print(f"C2 and D in {STARTS} random opening books, realized cap on day {GATE}")
+    print(f"  gap, $M: smallest {sizes[0]:.1f}, middle {sizes[STARTS // 2]:.1f}, largest {sizes[-1]:.1f}")
+    print(f"  C2 is the higher one in {sum(a > b for a, b in gaps)}")
+    for unit in (1, 10, 100, 1000):
+        apart = [abs(a - b) / 1e6 for a, b in gaps if round(a / unit / 1e6) != round(b / unit / 1e6)]
+        near = sum(size < unit for size in apart)
+        print(f"  rounded to ${unit}M: {len(apart)} differ, {near} of them with a gap below the rounding")
+
+
 def main() -> None:
     show_branches()
     show_thin_market_without_flow()
     show_matched_nulls()
     show_seed_search()
+    show_exact_equivalence()
+    show_realized_cap_precision()
     huge = step(initialize(DEFAULTS), DayInputs(1, etf_usd_m=1e5)).receipt
     print(f"largest fill price / open: {huge.execution_price_usd / huge.opening_price_usd:.4f}")
 
