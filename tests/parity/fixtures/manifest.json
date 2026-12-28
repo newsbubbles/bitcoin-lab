@@ -1,0 +1,43 @@
+{
+ "source": "https://github.com/newsbubbles/bitcoin-systems-lab",
+ "commit": "c4fe337e033ad094a84e43df0fec814c4839bcbf",
+ "legacy_version": "0.4.0",
+ "node": "v24.14.0",
+ "v8": "13.6.233.17-node.41",
+ "files": {
+  "trajectories_presets.json.gz": {
+   "sha256_uncompressed": "c65ab2a37e4e80b1687a4b8949eec4c76a7965720f39b5331f83e223593bee40",
+   "bytes": 361946
+  },
+  "trajectories_wide.json.gz": {
+   "sha256_uncompressed": "b3fba59ae0d48e3ed1b0e3f893559bf725457e598d0b55781c5506e0539c0b76",
+   "bytes": 560588
+  },
+  "operations.json.gz": {
+   "sha256_uncompressed": "2a44c556868fe9d7be9252876b6387922c2828a3d6e11698837a06c87a9c7d2d",
+   "bytes": 82536
+  },
+  "contracts.json.gz": {
+   "sha256_uncompressed": "cabc041c7c701a81f90d4b9be8235d42951ef9e4b2326ffcfda2939205f8940e",
+   "bytes": 49633
+  },
+  "http.json.gz": {
+   "sha256_uncompressed": "a511fbbebdb8f2b9e6fc8c92b503a82863cdf9169be26ff5f92738a74d86baa1",
+   "bytes": 63467
+  },
+  "math.json.gz": {
+   "sha256_uncompressed": "9d0955e20a502a5d105e0db66202357f6c97b953a576798b583d61746a5fe26d",
+   "bytes": 223261
+  },
+  "text.json.gz": {
+   "sha256_uncompressed": "0099b2a2cb066044930ef080c0c15bfed160819af23afc419919e444a426e0e6",
+   "bytes": 24092
+  }
+ },
+ "counts": {
+  "preset_trajectories": 36,
+  "wide_trajectories": 495,
+  "operation_cases": 254,
+  "http_cases": 25
+ }
+}
