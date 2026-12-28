@@ -6,40 +6,69 @@ Prints the numbers used in docs/architecture/embody-world-proposal.md. Synthetic
 """
 
 import json
+from collections import Counter
+from collections.abc import Mapping
 from dataclasses import replace
+from hashlib import sha256
+from types import MappingProxyType
+from typing import NamedTuple
 
-from bitcoin_lab.domain.parameters import DEFAULTS
-from bitcoin_lab.domain.state import DayInputs, MarketState
+from bitcoin_lab.compat.rng import LegacyRng
+from bitcoin_lab.domain.parameters import DEFAULTS, PARAMETERS
+from bitcoin_lab.domain.state import Cohorts, DayInputs, MarketState
 from bitcoin_lab.engine.scenario import initialize
 from bitcoin_lab.engine.step import step
 from bitcoin_lab.receipts import step_receipt
 
-DAYS, GATE, SEEDS = 30, 10, range(1, 201)
+DAYS, GATE, STARTS = 30, 10, 200
 ISSUANCE_BTC = 450.0
+COHORTS = Cohorts._fields
+NONE: Mapping[str, float] = MappingProxyType({})
 
-# Name: (inputs on the gate day, settings from the first day, settings from the gate day)
-Branch = tuple[dict[str, float], dict[str, float], dict[str, float]]
-PURCHASE: Branch = ({"etf_usd_m": 500.0}, {}, {})
-BRANCHES: dict[str, Branch] = {
-    "A, B: no market action": ({}, {}, {}),
+
+class Branch(NamedTuple):
+    on_gate: Mapping[str, float] = NONE
+    """Inputs on the gate day."""
+    always: Mapping[str, float] = NONE
+    """Settings from the first day."""
+    after_gate: Mapping[str, float] = NONE
+    """Settings from the gate day."""
+
+
+BUY = {"etf_usd_m": 500.0}
+THIN = {"reference_depth_usd_m": 275.0}
+NO_FLOW = {"noise": 0.0, "feedback": 0.0, "hedge_pct": 0.0, "miner_sell_pct": 0.0}
+NOTHING = Branch()
+PURCHASE = Branch(BUY)
+BRANCHES = {
+    "A, B: no market action": NOTHING,
     "C: funded purchase": PURCHASE,
-    "D: in kind": ({"otc_usd_m": 500.0}, {"otc_leak_pct": 0.0}, {}),
-    "E: purchase, thinner market": ({"etf_usd_m": 500.0}, {}, {"reference_depth_usd_m": 275.0}),
+    "C2: purchase, matching sale": Branch({**BUY, "sticky_usd_m": -500.0}),
+    "D: in kind": Branch({"otc_usd_m": 500.0}, always={"otc_leak_pct": 0.0}),
+    "E: purchase, thinner market": Branch(BUY, after_gate=THIN),
+    "E0: thinner market only": Branch(after_gate=THIN),
 }
 
 
-def run(
-    seed: int, branch: Branch, days: int = DAYS, measure: bool = False
-) -> tuple[list[MarketState], list, int]:
-    """States, random draws and, if asked, the largest answer an oracle would send."""
-    on_gate, always, after_gate = branch
+class Run(NamedTuple):
+    states: list[MarketState]
+    draws: list[tuple[float, float, float]]
+    largest: int
+    """Characters in the largest answer an oracle would send, if measured."""
+
+
+def run(branch: Branch, days: int = DAYS, start: int | LegacyRng = 42, measure: bool = False) -> Run:
+    """One branch, from a Lab seed or from any position of the random generator."""
+    seed = start if isinstance(start, int) else DEFAULTS["seed"]
     snapshot = initialize({**DEFAULTS, "seed": seed})
+    if isinstance(start, LegacyRng):
+        snapshot = replace(snapshot, rng=start)
     states, draws, largest = [], [], 0
     for day in range(1, days + 1):
-        settings = {**always, **(after_gate if day >= GATE else {})}
+        settings = {**branch.always, **(branch.after_gate if day >= GATE else {})}
         if settings:
             snapshot = replace(snapshot, mechanism=replace(snapshot.mechanism, **settings))
-        inputs = DayInputs(day, issuance_btc=ISSUANCE_BTC, **(on_gate if day == GATE else {}))
+        inputs = DayInputs(day, issuance_btc=ISSUANCE_BTC, **(branch.on_gate if day == GATE else {}))
         result = step(snapshot, inputs)
         if measure:
             parts = (result.snapshot.to_dict(), step_receipt(snapshot, result))
@@ -47,7 +76,34 @@ def run(
         snapshot = result.snapshot
         states.append(snapshot.state)
         draws.append(result.receipt.draws)
-    return states, draws, largest
+    return Run(states, draws, largest)
+
+
+def show_branches() -> None:
+    runs = {name: run(branch, measure=True) for name, branch in BRANCHES.items()}
+    base = runs["A, B: no market action"]
+    print(f"Seed 42, gate on day {GATE}. Each value is the difference from branch A on the same day.")
+    for day in (GATE, DAYS):
+        was = base.states[day - 1]
+        print(f"day {day}: branch, price, BTC of {', '.join(COHORTS)}, realized cap; then depth itself")
+        for name, result in runs.items():
+            now = result.states[day - 1]
+            coins = (getattr(now.holdings_btc, c) - getattr(was.holdings_btc, c) for c in COHORTS)
+            print(
+                f"  {name:28} {now.price_usd / was.price_usd - 1:+.5%}",
+                *(f"{0.0 if abs(c) < 5e-4 else c:+11,.1f}" for c in coins),
+                f"{(now.realized_cap_usd - was.realized_cap_usd) / 1e6:+9.1f}M",
+                f"depth {now.depth_usd_m:.1f}",
+            )
+    print("same random draws in every branch:", all(r.draws == base.draws for r in runs.values()))
+    print("largest answer:", max(r.largest for r in runs.values()), "characters")
+
+
+def show_thin_market_without_flow() -> None:
+    """Depth must not move a price that has nothing pushing it."""
+    plain, thin = Branch(always=NO_FLOW), Branch(always=NO_FLOW, after_gate=THIN)
+    prices = [[s.price_usd for s in run(b).states] for b in (plain, thin)]
+    print("thinner market with every flow at zero changes the price:", prices[0] != prices[1])
 
 
 def percentiles(values: list[float]) -> str:
@@ -55,24 +111,33 @@ def percentiles(values: list[float]) -> str:
     return " / ".join(f"{ordered[round(len(ordered) * p)]:+.3%}" for p in (0.05, 0.5, 0.95))
 
 
-def main() -> None:
-    base, base_draws, _ = run(42, BRANCHES["A, B: no market action"])
-    print(f"seed 42, {DAYS} days, gate on day {GATE}, against branch A")
-    for name, branch in BRANCHES.items():
-        states, draws, largest = run(42, branch, measure=True)
-        price = states[GATE - 1].price_usd / base[GATE - 1].price_usd - 1
-        coins = states[-1].holdings_btc.inst - base[-1].holdings_btc.inst
-        same = "same" if draws == base_draws else "DIFFERENT"
-        print(f"  {name:28} price {price:+.2%}  inst {coins:+,.0f} BTC  noise {same}  answer {largest} chars")
+def show_matched_nulls() -> None:
+    """Positions come from SHA-256, because nearby Lab seeds start with nearly the same draw."""
     effects, levels = [], []
-    for seed in SEEDS:
-        plain = run(seed, BRANCHES["A, B: no market action"], GATE)[0][-1].price_usd
-        bought = run(seed, PURCHASE, GATE)[0][-1].price_usd
-        effects.append(bought / plain - 1)
+    for i in range(STARTS):
+        start = LegacyRng(int.from_bytes(sha256(f"world-branches {i}".encode()).digest()[:4], "big"))
+        plain = run(NOTHING, GATE, start).states[-1].price_usd
+        effects.append(run(PURCHASE, GATE, start).states[-1].price_usd / plain - 1)
         levels.append(plain / DEFAULTS["price0"] - 1)
-    print(f"{len(SEEDS)} seeds, 5th / 50th / 95th percentile on day {GATE}")
+    print(f"{STARTS} random positions, 5th / 50th / 95th percentile on day {GATE}")
     print(f"  effect of C against its own baseline: {percentiles(effects)}")
     print(f"  price with no intervention, against the start: {percentiles(levels)}")
+
+
+def show_seed_search() -> None:
+    """How many whole-dollar closes give away the seed, if the other settings are known."""
+    spec = PARAMETERS["seed"]
+    seeds = range(int(spec.minimum), int(spec.maximum) + 1)
+    paths = [tuple(round(s.price_usd) for s in run(NOTHING, 5, seed).states) for seed in seeds]
+    unique = [list(Counter(path[:n] for path in paths).values()).count(1) for n in range(1, 6)]
+    print(f"of {len(paths)} seeds, identified by the first 1 to 5 whole-dollar closes:", *unique)
+
+
+def main() -> None:
+    show_branches()
+    show_thin_market_without_flow()
+    show_matched_nulls()
+    show_seed_search()
     huge = step(initialize(DEFAULTS), DayInputs(1, etf_usd_m=1e5)).receipt
     print(f"largest fill price / open: {huge.execution_price_usd / huge.opening_price_usd:.4f}")
 

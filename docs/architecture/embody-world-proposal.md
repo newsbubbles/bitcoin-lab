@@ -6,12 +6,15 @@ The world is a paper simulation in its own repository. It has no market connecti
 
 Embody facts below were read from its code and documents at commit `b7cc9a7`.
 
+Revision 2, after the [research review](https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-28-research-response-world-proposal-ed8bae9.md) and [our reply](../reviews/2026-12-28-response-world.md). The first version said that branches C and D end with the same owners. That was wrong, and it is corrected below.
+
 ## Recommendation in short
 
 1. The Lab joins the world as an **oracle**: an outside program that answers one verb, `clear_day`, on one thing in the world, the clearing house.
 2. The oracle keeps **no state**. The world sends the snapshot and the day's inputs; the oracle sends back the next snapshot and the receipt.
 3. The Lab owns price, depth, futures totals and the five cohort totals. The world owns named accounts, cash, permissions, orders and settlement.
 4. One world day is one Lab day, and the day has a fixed order.
+5. A researcher who must not see the truth works **outside** the world, through a harness that gives out only allowed observations.
 
 ## Why an oracle
 
@@ -21,7 +24,7 @@ Embody facts below were read from its code and documents at commit `b7cc9a7`.
 | A private adapter beside the engine that writes results into the world | Possible, but it needs its own permission, timeout and record rules. Embody already has these for oracles. |
 | **Oracle** | The world's owner approves the verb once. Each call and answer is an event in the world's history. Replay reads the recorded answer and does not call the Lab again. |
 
-The message sizes fit. Over 30 days, the largest next snapshot and receipt together were 3,348 characters as JSON. The default limit for answer data is 4,000. A snapshot is about 900 characters, and a call can carry 2,000. The adapter must check the size, and the oracle's grant can raise the answer limit.
+The message sizes fit. Over 30 days, the largest next snapshot and receipt together were 3,464 characters as JSON. The default limit for answer data is 4,000. A snapshot is about 900 characters, and a call can carry 2,000. The adapter must check the size, and the oracle's grant can raise the answer limit.
 
 Because the oracle is stateless:
 
@@ -30,6 +33,8 @@ Because the oracle is stateless:
 - the Lab stays independent of Embody. The adapter lives in the world's repository and imports the Lab as a normal package
 
 The default limit is 30 calls an hour for one caller. Long experiments need a higher limit in the grant (Embody allows up to 3,600). An experiment runner can hold the world and the oracle in one process and pass the calls directly, with the same verb and the same checks.
+
+**Settings are inputs.** The Lab snapshot holds the mechanism settings, the state and the random position. A dated change to a setting is a separate, named part of the `clear_day` request. The adapter puts it in the snapshot before the step, and the Lab's own bounds refuse a bad value. The receipt's `before_sha256` covers the changed snapshot, so on that day it does not equal the `after_sha256` of the day before. The world therefore records three things: the earlier digest, the change and the new digest. A break in the chain without a recorded change is an error.
 
 ## Who owns each number
 
@@ -44,7 +49,20 @@ The default limit is 30 calls an hour for one caller. Long experiments need a hi
 
 Every named account belongs to exactly one cohort. The dealer is one actor that stands for the whole dealer cohort, so its coins are read from the Lab and never stored twice.
 
-**Check at the end of each day.** For each cohort, named accounts must not hold more than the cohort. Named changes must match the receipt. Cash must balance against one visible "rest of the market" account. If a check fails, the day does not settle: the old snapshot stays, and the failure is an event with its reason.
+**Check at the end of each day.** For each cohort, named accounts must not hold more than the cohort. Named changes must match the receipt. Cash must balance against one visible "rest of the market" account. If a check fails, nothing in the day settles: the old snapshot stays, the request is kept, and the failure is an event with its reason.
+
+**From orders to fills.** The Lab adds the flows of one cohort together before it clears them, so its receipt does not show who inside a cohort traded with whom. The world uses one written rule:
+
+1. Accepted orders of one cohort are first matched against each other, at the day's execution price. This is a world transfer inside the cohort, and it is reported as such, not as a market trade.
+2. Only the rest goes to the Lab.
+3. If the Lab cuts the cohort's order, every named order in that cohort gets the same cut. Rounding goes to the remainder of the cohort.
+4. Each order reports four amounts: requested, matched inside the cohort, executed by the Lab, not filled.
+
+A cut can also be caused by flows that no actor sent. The report then gives the cohort total and says that the share of each cause is not known.
+
+**What was given in return.** Every transfer of coins names it: cash, a fund share, a claim, or "none, synthetic gift". The in-kind transfer of version 1 is labelled synthetic. It is not called the creation of fund shares until the world has the shares.
+
+**Cash has a state**: available, reserved, in transit, pledged or credited. A passive bank account holds these states and opens the funding gate. It makes no decisions. No account can go below zero, because version 1 has no lending.
 
 ## The order of one day
 
@@ -73,10 +91,10 @@ Four things that must never be mixed have four different verbs:
 
 ## What the Lab cannot express
 
-I found these by reading the kernel against the brief's experiment. None needs a new equation, but each needs a rule in the world.
+We found these by reading the kernel against the brief's experiment. None needs a new equation, but each needs a rule in the world.
 
-1. **A miner has no order input.** The Lab sells a fixed percentage of each day's new coins (`miner_sell_pct`). The world can set that percentage each day from the miner's decision. A miner cannot sell more than that day's new coins, so such an order is refused.
-2. **A market maker has no input.** Depth follows `reference_depth_usd_m`. The world can change that setting on a dated decision. The change is an input and is recorded like an order.
+1. **A miner has no order input.** The Lab sells a fixed percentage of each day's new coins (`miner_sell_pct`). The world can set that percentage each day from the miner's decision. The percentage applies to all new coins, so the miner actor stands for the whole miner cohort. This is a change of a coefficient, not an order. A miner cannot sell more than that day's new coins, so such an order is refused.
+2. **A market maker has no input.** Depth follows `reference_depth_usd_m`. The world can change that setting on a dated decision. The setting is a target: real depth moves toward it over several days. The world reports both, and never calls half the target half the depth.
 3. **In-kind transfers exist only between sticky holders and institutions.** Others that cross cohorts are refused, not approximated.
 4. **The final cost of a purchase is unknown when it is ordered.** A $100M order fixes the coins at the opening price, and the fill is at the average of open and close. The largest possible fill price is 1.1421 times the open. The world reserves that much cash, then returns the rest.
 5. **Some flows have no actor.** Trend feedback, random flow, the hedge proxy and forced exits belong to the active cohort as a whole. The world reports them as "Lab mechanism", never as a decision by someone. Named accounts do not pay for them.
@@ -93,14 +111,14 @@ If items 1 and 2 are not good enough, the alternative is a new Lab profile with 
 
 ## First world
 
-Seven actors. All behaviour is a simple written rule, labelled synthetic.
+Seven actors, and one passive bank account. All behaviour is a simple written rule, labelled synthetic.
 
 | Actor | Cohort | Rule in version 1 |
 |---|---|---|
 | Miner | miner | Chooses the share of its new coins to sell from a fixed cost and its cash |
 | Long-term holder | sticky | Can agree to an in-kind transfer. Otherwise holds |
 | Trader | active | A seeded small order, inside its cash and coins |
-| Fund with its authorized participant | inst | Buys with cash, or takes coins in kind, only after approval |
+| Fund, and its authorized participant | inst | One controller, two role labels with separate permissions. Buys with cash, or takes coins in kind, only after approval |
 | Custodian | none | Confirms coins before a transfer can settle. Owns nothing |
 | Market maker | dealer | Changes the reference depth on a dated decision |
 | Policy office | none | Announces, and opens or closes a gate. Has no market verb |
@@ -116,21 +134,39 @@ All branches start from one snapshot and one seed. All but the first carry **the
 | A. No intervention | No announcement |
 | B. Words only | Nothing |
 | C. Funded purchase | The fund buys $500M when the settlement gate opens |
+| C2. Purchase with a matching sale | As C, and the long-term holder sells $500M on the market the same day |
 | D. In kind | The fund receives $500M of coins from the long-term holder at the same gate |
 | E. Purchase, thinner market | As C, and the market maker halves its reference depth |
+| E0. Thinner market only | The market maker halves its reference depth. No purchase |
+| F. Gate late or refused | The same order as C, but the cash or the approval comes later or never. Nothing may execute before it |
 
-I ran the same shapes on the Lab alone, for 30 days with the default settings, 450 new BTC a day and the gate on day 10, to see if the design can separate them. `uv run python tools/world_branches.py` prints them again. These numbers show the synthetic model only.
+We ran the same shapes on the Lab alone, for 30 days with the default settings, seed 42, 450 new BTC a day and the gate on day 10. `uv run python tools/world_branches.py` prints all of this again. These numbers show the synthetic model only. Each value is the difference from A **on the same day**.
 
-| Branch | Price on day 10 against A | Institution coins against A |
-|---|---|---|
-| B | 0 | 0 |
-| C | +0.92% | +11,115 BTC |
-| D | 0 | +11,115 BTC |
-| E | +1.32% | +11,115 BTC |
+| Day 10 | Price | Sticky BTC | Active BTC | Institution BTC | Miner BTC | Dealer BTC | Depth ($M) |
+|---|---|---|---|---|---|---|---|
+| A, B | 0 | 0 | 0 | 0 | 0 | 0 | 547.9 |
+| C | +0.917% | 0 | 0 | +11,115 | 0 | -11,115 | 547.9 |
+| C2 | 0 | -11,115 | 0 | +11,115 | 0 | 0 | 547.9 |
+| D | 0 | -11,115 | 0 | +11,115 | 0 | 0 | 547.9 |
+| E | +1.317% | 0 | 0 | +11,115 | 0 | -11,115 | 369.2 |
+| E0 | -0.046% | 0 | 0 | 0 | 0 | 0 | 369.2 |
 
-C and D end with the same owners and different prices. That is the point of the experiment: the same announcement and the same change of ownership do not imply the same market effect.
+| Day 30 | Price | Sticky BTC | Active BTC | Institution BTC | Miner BTC | Dealer BTC | Depth ($M) |
+|---|---|---|---|---|---|---|---|
+| A, B | 0 | 0 | 0 | 0 | 0 | 0 | 546.3 |
+| C | +0.952% | 0 | +442 | +11,115 | 0 | -11,557 | 546.3 |
+| C2 | 0 | -11,115 | 0 | +11,115 | 0 | 0 | 546.3 |
+| D | 0 | -11,115 | 0 | +11,115 | 0 | 0 | 546.3 |
+| E | +0.838% | 0 | -1,277 | +11,115 | 0 | -9,838 | 273.2 |
+| E0 | -0.614% | 0 | -1,998 | 0 | 0 | +1,998 | 273.2 |
 
-**Matched nulls matter here.** Across 200 seeds, the effect of C on day 10 was between +0.914% and +0.920% (5th to 95th percentile) when each run was compared with its own baseline. The day 10 price with no intervention ranged from 1.90% below the start to 1.17% above it. One run without its matched baseline would not show the effect clearly.
+What the branches separate:
+
+- **C and D**: the fund gains the same coins, but from different owners. In C they come from the dealer, in D from the long-term holder. The same announcement and the same gain of one owner do not imply the same market effect.
+- **C2 and D**: price, depth and every cohort total are exactly equal on all 30 days. Only the realized cap and the cost basis differ. On day 10 the realized cap differs by $48.6M, which is 0.005% of it. A researcher who sees prices and holdings cannot tell the two apart, and the correct answer is "not identifiable". One who sees an exact realized cap can. **What is visible decides what can be known.**
+- **E and E0**: a thinner market makes the same purchase move the price more. By itself it also changes the price a little, because it makes the other flows of the day count for more. With every flow set to zero, a thinner market does not move the price.
+
+**Matched nulls matter here.** We used 200 random positions of the generator, spread with SHA-256, because nearby Lab seeds begin with nearly the same draw. The effect of C on day 10 was between +0.914% and +0.920% (5th to 95th percentile) when each run was compared with its own baseline. The day 10 price with no intervention ranged from 1.75% below the start to 1.07% above it. One run without its matched baseline would not show the effect clearly. These ranges describe the model. They are not confidence intervals about a market.
 
 The report must also show:
 
@@ -139,21 +175,84 @@ The report must also show:
 - the actor and event, or the Lab mechanism, behind every flow that is not zero
 - replay of a saved run with the same digests and no oracle calls
 
+## The blind test
+
+The purpose is to find hidden state from visible evidence, so at least one researcher must not see the answer. There are three levels:
+
+| Level | Sees |
+|---|---|
+| Public | Dated closes and what actors disclose, with the declared delay |
+| Researcher | The public view, and the extra observations that the experiment's mask allows |
+| Owner and scorer | Everything |
+
+**A role in the world is not enough.** We tested Embody at `b7cc9a7`, with the clearing house and its keeper in a hidden room. A player seat could not read the secret value through any of the calls we tried. But it could tell that hidden events had happened, although it could not see what they were. The observer role reads everything. So the researcher gets no seat at all. A separate program, the harness, holds the world, the oracle, the snapshots, the receipts and the log. It gives the researcher only observation records.
+
+**Hiding the records is also not enough.** The Lab is public and repeats exactly. If the other settings are known, two closes rounded to whole dollars identify each of its 999 seeds. The researcher could then run the hidden branch again. So for a blind test:
+
+- the Lab's own noise is set to 0, and the random flow is an input made from a 256-bit secret key. This needs no change to the Lab. The limit of 999 seeds comes from an input control of the original, and its generator has only 2^32 positions, so a wider range alone is not enough
+- the opening book and the settings are drawn from declared ranges, and the values stay sealed
+- digests of requests, snapshots and receipts are sealed too, because a digest confirms a correct guess
+- the researcher has no access to the harness's files or its process
+
+**Order of a blind test.**
+
+1. The harness publishes a commitment: a SHA-256 of the sealed truth and a random secret value.
+2. The researcher asks for observations. Each request is recorded.
+3. The researcher sends an answer, which is frozen: a value, a range, or "not identifiable", with the alternatives it considered.
+4. The harness opens the truth, and anyone can check it against the commitment.
+5. The score covers coverage and width of ranges, signs, wrong claims of certainty and correct claims of "not identifiable". A simple baseline gets the same test.
+
+The first blind test is which of A, C, C2 and D happened, under two masks: one without and one with the realized cap. If the realized cap is rounded to more than the difference, the correct answer for C2 and D stays "not identifiable".
+
+## Observation records
+
+Every observation, for an actor or a researcher, has these fields:
+
+| Field | Meaning |
+|---|---|
+| `event_time` | The day and stage, or the interval, that the value describes |
+| `observed_at` | When the source made the observation |
+| `available_at` | The first moment this reader could know it |
+| `source`, `version`, `lineage` | Where it came from, and which observations it was made from |
+| `value`, `unit`, `kind` | The number, its unit, and whether it is a stock, a gross flow, a net flow, a price or a claim |
+| `scope` | Asset, owner or cohort, venue and time window |
+| `evidence` | Reported, derived, estimated, synthetic truth or assumption. Missing is never zero |
+| `transform` | Any conversion, sum, delay or rounding |
+
+A decision stores its own cutoff. An input with `available_at` after the cutoff is refused. Reconstruction after the fact may use later information, but its result says so and cannot be used as a forward test. This follows the rule that the reviewer gave for finding F3.
+
+## Fuzzing from the first day
+
+Fuzzing found the last four problems in this Lab, so the world has it from its first commit, not after a review. Random but repeatable programs of actions run against each layer:
+
+| Target | Random input | What must always hold |
+|---|---|---|
+| Orders and verbs | Valid, invalid, huge, repeated and conflicting orders from every role | A refusal has a code, a field and a hint. A refused order changes nothing |
+| A whole run | Many days of mixed orders, late gates and failed checks | Coins and cash are conserved. No account is below zero. A replay gives the same digests |
+| The oracle | Late, repeated, wrong-day, cut and changed answers | The day settles once or not at all |
+| The mask | Two worlds that differ only in hidden values | Every byte the researcher receives is the same, unless the mask allows the difference |
+
+The last row is the most useful one, because it looks for leaks that nobody thought of. Each push uses a new seed, the log prints it, and each failure is reduced to a small case and kept as a test.
+
 ## Order of work
 
-1. New repository with the opening book, the actor and verb contracts, and the checks as tests.
+1. New repository with the opening book, the actor and verb contracts, the observation record, and the checks as tests.
 2. The oracle adapter, tested with wrong days, repeated answers, late answers and changed digests.
-3. One day from start to finish with one buyer. Then the four verbs, then the seven actors.
-4. The five branches, matched nulls, replay, and a short guide for agents that connect.
+3. One day from start to finish with one buyer: reservation, clearing, fills, cash and settlement. Then the four verbs, then the seven actors.
+4. The branches, matched nulls and replay.
+5. The harness and the first blind test, then a short guide for agents that connect.
 
 Step 1 pins a commit of this Lab. The original Lab and its deployment are not touched.
 
 ## Decisions for the owner
 
-| Decision | My recommendation |
+The reviewer agrees with every recommendation in this table.
+
+| Decision | Our recommendation |
 |---|---|
 | Is the Lab connected as a stateless oracle? | Yes |
-| Miner sales and market maker depth: use the Lab's existing settings each day, or ask for a new Lab profile? | Use the existing settings, and record each change |
-| Is one day the right step for the first world? | Yes. The Lab has no shorter step |
-| Are the seven actors the right first cast? | Yes, with futures and lending later |
+| Miner sales and market maker depth: use the Lab's existing settings each day, or ask for a new Lab profile? | Use the existing settings for version 1, and record each change |
+| Is one day the right step for the first world? | Yes, with ordered stages inside the day. The Lab has no shorter step |
+| Are the seven actors the right first cast? | Yes, with a passive bank account. Futures and lending come later |
+| Is the blind test part of version 1? | Yes. Without it the world only shows its own assumptions |
 | Is the world a place with people in it, or a plain institutional setting? | The owner's choice. It does not change the mechanics |
