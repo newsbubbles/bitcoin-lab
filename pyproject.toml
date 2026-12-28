@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bitcoin-lab"
-version = "0.5.0a1"
+dynamic = ["version"]
 description = "Deterministic research instrument for reconstructing hidden state in Bitcoin market mechanisms. Not a forecast and not a trading tool."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -25,6 +25,9 @@ dev = [
     "ruff>=0.9",
     "pytest-xdist>=3.9.0",
 ]
+
+[tool.hatch.version]
+path = "src/bitcoin_lab/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bitcoin_lab"]
@@ -52,3 +55,4 @@ ignore = ["PLR2004", "PLR0913", "RUF001", "RUF002", "RUF003"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "PLR", "PLC"]
 "tools/**" = ["T20", "S"]
+"src/bitcoin_lab/adapters/cli.py" = ["T20"]

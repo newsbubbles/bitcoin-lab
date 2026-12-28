@@ -9,7 +9,7 @@ from types import MappingProxyType
 from typing import Any
 
 from bitcoin_lab import data
-from bitcoin_lab.compat.text import normalize, to_wire
+from bitcoin_lab.compat.text import display, normalize, to_wire
 from bitcoin_lab.domain.errors import LabError
 from bitcoin_lab.domain.parameters import MODEL_DESCRIPTION
 from bitcoin_lab.operations.schema import check
@@ -85,17 +85,17 @@ def list_operations() -> list[dict[str, Any]]:
     return copy.deepcopy(_PUBLISHED)
 
 
-def execute_operation(name: str, arguments: object = _NO_ARGUMENTS) -> dict[str, Any]:
+def execute_operation(name: object, arguments: object = _NO_ARGUMENTS) -> dict[str, Any]:
     """Run one operation on plain JSON values. Raises ``LabError`` when it refuses.
 
     The arguments are copied first, so the caller's data never changes. The result is new plain JSON.
     """
-    operation = OPERATIONS.get(name)
+    operation = OPERATIONS.get(name) if isinstance(name, str) else None
     if operation is None:
         raise LabError(
             "UNKNOWN_OPERATION",
-            name,
-            f"Unknown operation {name}",
+            normalize(name),
+            f"Unknown operation {display(normalize(name))}",
             "Use listOperations or MCP tools/list to discover supported operations.",
         )
     try:

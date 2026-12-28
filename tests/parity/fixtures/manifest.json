@@ -32,12 +32,17 @@
   "text.json.gz": {
    "sha256_uncompressed": "0099b2a2cb066044930ef080c0c15bfed160819af23afc419919e444a426e0e6",
    "bytes": 24092
+  },
+  "cli.json.gz": {
+   "sha256_uncompressed": "86e9d17e9efd51823c66c7951c7b4d72924523ddbfe88e6b2bfff47b03ef9f9e",
+   "bytes": 104290
   }
  },
  "counts": {
   "preset_trajectories": 36,
   "wide_trajectories": 495,
   "operation_cases": 254,
-  "http_cases": 25
+  "http_cases": 25,
+  "cli_cases": 9
  }
 }

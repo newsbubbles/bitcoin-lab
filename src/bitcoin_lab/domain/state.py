@@ -16,6 +16,8 @@ from bitcoin_lab.domain.errors import LabError
 PROFILE = "legacy-0.4.0"
 SNAPSHOT_FORMAT = "bitcoin-lab/snapshot/1"
 MAX_SUPPLY_BTC = 21_000_000.0
+MAX_DAY = 2**53
+"""Past this, JSON readers can no longer tell neighbouring integers apart."""
 ROUNDING_BTC = 1e-5
 """The original's own allowance for rounding in the coin ledger."""
 
@@ -41,9 +43,9 @@ def finite(value: object, field: str, minimum: float = -math.inf, maximum: float
     return number
 
 
-def _integer(value: object, field: str, minimum: int) -> int:
-    if type(value) is not int or value < minimum:
-        raise _fail(field, f"Expected an integer of at least {minimum}")
+def _integer(value: object, field: str, minimum: int, maximum: int = MAX_DAY) -> int:
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise _fail(field, f"Expected an integer from {minimum} to {maximum}")
     return value
 
 
@@ -201,7 +203,5 @@ class Snapshot:
         for name, amount in state.items():
             if name not in ("day", "holdings_btc", "cost_basis_usd"):
                 state[name] = finite(amount, f"state.{name}")
-        word = _integer(top["rng_word"], "rng_word", 0)
-        if word >= 2**32:
-            raise _fail("rng_word", "Expected an integer below 2**32")
+        word = _integer(top["rng_word"], "rng_word", 0, 2**32 - 1)
         return cls(Mechanism(**mechanism), MarketState(**state), LegacyRng(word))

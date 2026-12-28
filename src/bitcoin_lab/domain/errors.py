@@ -12,7 +12,7 @@ class LabError(Exception):
     def __init__(
         self,
         code: str,
-        field: str | None,
+        field: Any,
         message: str,
         hint: str,
         details: Mapping[str, Any] | None = None,

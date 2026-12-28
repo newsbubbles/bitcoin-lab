@@ -176,5 +176,5 @@ def _reject_constant(name: str) -> None:
 
 
 def loads(text: str) -> Any:
-    """Parse strict JSON. NaN and Infinity are refused, as in the original."""
-    return json.loads(text, parse_constant=_reject_constant)
+    """Parse strict JSON the way the original does: every number is a double, NaN and Infinity are refused."""
+    return normalize(json.loads(text, parse_constant=_reject_constant, parse_int=float))
