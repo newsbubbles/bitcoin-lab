@@ -1,0 +1,529 @@
+{
+ "registry_version": "0.4.0",
+ "builtins": [
+  {
+   "id": "market_value_identity",
+   "version": "1.0.0",
+   "kind": "accounting_identity",
+   "description": "Market value is a price multiplied by supply within one defined universe.",
+   "inputs": {
+    "price_usd_per_btc": {
+     "unit": "USD/BTC",
+     "description": "Reference USD price per bitcoin; use one source/fixing across connected variables.",
+     "min": 1e-06,
+     "max": 1000000000
+    },
+    "priced_supply_btc": {
+     "unit": "BTC",
+     "description": "The supply in the specific metric's accounting universe, not automatically protocol-issued or circulating supply.",
+     "min": 0,
+     "max": 21000000
+    }
+   },
+   "output": {
+    "name": "market_cap_usd",
+    "unit": "USD",
+    "description": "Market capitalization for the same priced supply.",
+    "min": 0,
+    "max": 100000000000000000
+   },
+   "expression": {
+    "op": "mul",
+    "args": [
+     {
+      "var": "price_usd_per_btc"
+     },
+     {
+      "var": "priced_supply_btc"
+     }
+    ]
+   },
+   "assumptions": [
+    "Same timestamp, price convention, supply universe."
+   ],
+   "validation": {
+    "state": "identity",
+    "empirical_evidence": "Algebraic definition; passing an identity is not evidence of alpha."
+   }
+  },
+  {
+   "id": "realized_price_identity",
+   "version": "1.0.0",
+   "kind": "accounting_identity",
+   "description": "Realized capitalization equals realized price times the priced supply used in that realization methodology.",
+   "inputs": {
+    "realized_price_usd_per_btc": {
+     "unit": "USD/BTC",
+     "description": "Mean last-move price on the same priced supply.",
+     "min": 0,
+     "max": 1000000000
+    },
+    "priced_supply_btc": {
+     "unit": "BTC",
+     "description": "The supply in the specific metric's accounting universe, not automatically protocol-issued or circulating supply.",
+     "min": 0,
+     "max": 21000000
+    }
+   },
+   "output": {
+    "name": "realized_cap_usd",
+    "unit": "USD",
+    "description": "Realized capitalization of the defined supply universe.",
+    "min": 0,
+    "max": 100000000000000000
+   },
+   "expression": {
+    "op": "mul",
+    "args": [
+     {
+      "var": "realized_price_usd_per_btc"
+     },
+     {
+      "var": "priced_supply_btc"
+     }
+    ]
+   },
+   "assumptions": [
+    "Identical treatment of unpriced/lost coins, supply denominator and timestamps."
+   ],
+   "provenance": [
+    {
+     "url": "https://research.glassnode.com/the-realized-cap-foundation/",
+     "note": "Metric definition."
+    }
+   ],
+   "validation": {
+    "state": "identity"
+   }
+  },
+  {
+   "id": "mvrv_identity",
+   "version": "1.0.0",
+   "kind": "accounting_identity",
+   "description": "MVRV is market capitalization divided by realized capitalization in the same accounting scope.",
+   "inputs": {
+    "market_cap_usd": {
+     "unit": "USD",
+     "description": "Market value.",
+     "min": 0,
+     "max": 100000000000000000
+    },
+    "realized_cap_usd": {
+     "unit": "USD",
+     "description": "Realized value, positive denominator.",
+     "min": 0.01,
+     "max": 100000000000000000
+    }
+   },
+   "output": {
+    "name": "mvrv",
+    "unit": "ratio",
+    "description": "Market-to-realized value ratio.",
+    "min": 0,
+    "max": 10000000000
+   },
+   "expression": {
+    "op": "div",
+    "args": [
+     {
+      "var": "market_cap_usd"
+     },
+     {
+      "var": "realized_cap_usd"
+     }
+    ]
+   },
+   "assumptions": [
+    "Same provider scope and timestamp; incompatible metrics produce invalid comparisons."
+   ],
+   "provenance": [
+    {
+     "url": "https://studio.glassnode.com/charts/realizedprice-mvrv?a=BTC",
+     "note": "Published MVRV definition."
+    }
+   ],
+   "validation": {
+    "state": "identity"
+   }
+  },
+  {
+   "id": "inventory_change_identity",
+   "version": "1.0.0",
+   "kind": "accounting_identity",
+   "description": "Ending inventory minus starting inventory, for one issuer, entity or custody label.",
+   "inputs": {
+    "inventory_start_btc": {
+     "unit": "BTC",
+     "description": "The supply in the specific metric's accounting universe, not automatically protocol-issued or circulating supply.",
+     "min": 0,
+     "max": 21000000
+    },
+    "inventory_end_btc": {
+     "unit": "BTC",
+     "description": "The supply in the specific metric's accounting universe, not automatically protocol-issued or circulating supply.",
+     "min": 0,
+     "max": 21000000
+    }
+   },
+   "output": {
+    "name": "inventory_delta_btc",
+    "unit": "BTC",
+    "description": "Inventory change, not necessarily a purchase, sale or new beneficial ownership.",
+    "min": -21000000,
+    "max": 21000000
+   },
+   "expression": {
+    "op": "sub",
+    "args": [
+     {
+      "var": "inventory_end_btc"
+     },
+     {
+      "var": "inventory_start_btc"
+     }
+    ]
+   },
+   "assumptions": [
+    "Same inventory and reporting convention; not AUM, trades, or net exposure."
+   ],
+   "validation": {
+    "state": "identity"
+   }
+  },
+  {
+   "id": "coin_supply_stock_identity",
+   "version": "1.0.0",
+   "kind": "accounting_identity",
+   "description": "Beginning supply plus issuance less explicitly removed supply equals ending supply.",
+   "inputs": {
+    "supply_start_btc": {
+     "unit": "BTC",
+     "description": "The supply in the specific metric's accounting universe, not automatically protocol-issued or circulating supply.",
+     "min": 0,
+     "max": 21000000
+    },
+    "issuance_btc": {
+     "unit": "BTC",
+     "description": "New issued coins over the window.",
+     "min": 0,
+     "max": 21000000
+    },
+    "removed_btc": {
+     "unit": "BTC",
+     "description": "Coins removed from the specific counted universe.",
+     "min": 0,
+     "max": 21000000
+    }
+   },
+   "output": {
+    "name": "supply_end_btc",
+    "unit": "BTC",
+    "description": "The supply in the specific metric's accounting universe, not automatically protocol-issued or circulating supply.",
+    "min": 0,
+    "max": 21000000
+   },
+   "expression": {
+    "op": "sub",
+    "args": [
+     {
+      "op": "add",
+      "args": [
+       {
+        "var": "supply_start_btc"
+       },
+       {
+        "var": "issuance_btc"
+       }
+      ]
+     },
+     {
+      "var": "removed_btc"
+     }
+    ]
+   },
+   "assumptions": [
+    "Define removed coins consistently with supply universe."
+   ],
+   "validation": {
+    "state": "identity"
+   }
+  },
+  {
+   "id": "gross_revaluation_identity",
+   "version": "1.0.0",
+   "kind": "accounting_identity",
+   "description": "Realized-cap change equals gross repriced BTC times the difference in quantity-weighted new/old basis, plus net issuance/removal/revisions in valuation.",
+   "inputs": {
+    "repriced_volume_btc": {
+     "unit": "BTC",
+     "description": "Gross BTC repriced during period; can count a coin more than once when the accounting convention does.",
+     "min": 0,
+     "max": 1000000000
+    },
+    "old_weighted_basis_usd_per_btc": {
+     "unit": "USD/BTC",
+     "description": "BTC-weighted prior basis of the specific repriced outputs.",
+     "min": 0,
+     "max": 1000000000
+    },
+    "new_weighted_basis_usd_per_btc": {
+     "unit": "USD/BTC",
+     "description": "BTC-weighted new basis of those same outputs, including same-owner movement.",
+     "min": 0,
+     "max": 1000000000
+    },
+    "other_revaluation_usd": {
+     "unit": "USD",
+     "description": "Issuance less removed value and any explicitly accounted methodological revisions.",
+     "min": -10000000000000000,
+     "max": 10000000000000000
+    }
+   },
+   "output": {
+    "name": "realized_cap_delta_usd",
+    "unit": "USD",
+    "description": "Change in realized cap for matching movement universe and window.",
+    "min": -10000000000000000,
+    "max": 10000000000000000
+   },
+   "expression": {
+    "op": "add",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "var": "repriced_volume_btc"
+       },
+       {
+        "op": "sub",
+        "args": [
+         {
+          "var": "new_weighted_basis_usd_per_btc"
+         },
+         {
+          "var": "old_weighted_basis_usd_per_btc"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "var": "other_revaluation_usd"
+     }
+    ]
+   },
+   "assumptions": [
+    "Gross movements not net spot imbalance.",
+    "Prior and new weighted bases refer to identical repriced volume; explicit other term; no double count.",
+    "Identity only for complete, consistently accounted repricing; estimates of inputs need independent validation."
+   ],
+   "provenance": [
+    {
+     "url": "https://research.glassnode.com/the-realized-cap-foundation/",
+     "note": "Realized-cap definition; equation is a grouped bookkeeping decomposition."
+    }
+   ],
+   "validation": {
+    "state": "conditional_identity",
+    "note": "v0.3 masked-target diagnostic found net-flow/rotation-only approximation inadequate. No empirical calibration of this grouped identity's components yet."
+   }
+  },
+  {
+   "id": "realized_cap_pnl_bridge",
+   "version": "1.0.0",
+   "kind": "accounting_identity",
+   "description": "If gross unadjusted on-chain profits and losses cover the same repriced coins as realized cap, their difference plus separately accounted issuance/removal/revisions equals realized-cap change.",
+   "inputs": {
+    "gross_realized_profit_usd": {
+     "unit": "USD",
+     "description": "Unadjusted sum of positive cost-basis differences on moved outputs.",
+     "min": 0,
+     "max": 100000000000000000
+    },
+    "gross_realized_loss_usd": {
+     "unit": "USD",
+     "description": "Unadjusted sum of negative cost-basis differences, recorded as positive magnitude.",
+     "min": 0,
+     "max": 100000000000000000
+    },
+    "other_revaluation_usd": {
+     "unit": "USD",
+     "description": "Net issuance valued at the matching fixing, minus removed value, plus explicitly accounted revisions.",
+     "min": -10000000000000000,
+     "max": 10000000000000000
+    }
+   },
+   "output": {
+    "name": "realized_cap_delta_usd",
+    "unit": "USD",
+    "description": "Change in realized capitalization for a matching accounting window.",
+    "min": -10000000000000000,
+    "max": 10000000000000000
+   },
+   "expression": {
+    "op": "add",
+    "args": [
+     {
+      "op": "sub",
+      "args": [
+       {
+        "var": "gross_realized_profit_usd"
+       },
+       {
+        "var": "gross_realized_loss_usd"
+       }
+      ]
+     },
+     {
+      "var": "other_revaluation_usd"
+     }
+    ]
+   },
+   "assumptions": [
+    "Unadjusted UTXO measures, not entity-adjusted values; same method/scope/timestamp needed for an exact identity.",
+    "Movement P/L is not realized cash gain/loss or actual buy/sell; wallet rotation can revalue outputs.",
+    "Cross-provider tests are consistency diagnostics, not exact identities."
+   ],
+   "provenance": [
+    {
+     "url": "https://www.coinglass.com/pro/onchain/bitcoin-onchain-net-realized-pnl",
+     "note": "Net realized profit/loss definition."
+    },
+    {
+     "url": "https://research.glassnode.com/the-realized-cap-foundation/",
+     "note": "Realized-cap definition."
+    }
+   ],
+   "validation": {
+    "state": "conditional_identity",
+    "note": "Independent cross-provider validation should include residual from method and issuance differences. Do not call it predictive alpha."
+   }
+  },
+  {
+   "id": "spot_impact_candidate",
+   "version": "1.0.0",
+   "kind": "hypothesis",
+   "description": "Local log return approximated by signed net aggressive flow divided by one-sided depth.",
+   "inputs": {
+    "net_spot_pressure_usd_m": {
+     "unit": "USD million",
+     "description": "Signed executed aggressive net spot pressure, not gross volume or fund-flow total.",
+     "min": -100000,
+     "max": 100000
+    },
+    "depth_usd_m_per_1pct": {
+     "unit": "USD million",
+     "description": "Modeled order-book depth per 1% move.",
+     "min": 0.001,
+     "max": 1000000
+    }
+   },
+   "parameters": {
+    "impact_coefficient": {
+     "unit": "ratio",
+     "description": "Price response coefficient. 0.01 yields one-percent log impact at flow=depth.",
+     "min": 0,
+     "max": 1,
+     "value": 0.01
+    }
+   },
+   "output": {
+    "name": "log_return",
+    "unit": "ratio",
+    "description": "Hypothetical log return under this local depth approximation.",
+    "min": -100,
+    "max": 100
+   },
+   "expression": {
+    "op": "div",
+    "args": [
+     {
+      "op": "mul",
+      "args": [
+       {
+        "var": "impact_coefficient"
+       },
+       {
+        "var": "net_spot_pressure_usd_m"
+       }
+      ]
+     },
+     {
+      "var": "depth_usd_m_per_1pct"
+     }
+    ]
+   },
+   "assumptions": [
+    "Static local depth, no regime shifts or endogenous cancellations.",
+    "Net pressure must refer to actual market-facing flow; ETF dollars alone are a proxy.",
+    "Large moves outside local depth regime should be rejected or separately modeled."
+   ],
+   "validation": {
+    "state": "unvalidated",
+    "note": "v0.3 mask test matched price by algebraic inversion; that is not evidence of predictive power."
+   }
+  },
+  {
+   "id": "uniform_basis_rotation_candidate",
+   "version": "1.0.0",
+   "kind": "hypothesis",
+   "description": "Approximate revaluation from a uniformly priced pool moving at a new price; deliberately weak without cohort-specific cost bases.",
+   "inputs": {
+    "repriced_volume_btc": {
+     "unit": "BTC",
+     "description": "Gross movement attributed to the assumed pool.",
+     "min": 0,
+     "max": 1000000000
+    },
+    "pool_mean_basis_usd_per_btc": {
+     "unit": "USD/BTC",
+     "description": "Assumed mean prior basis.",
+     "min": 0,
+     "max": 1000000000
+    },
+    "new_weighted_basis_usd_per_btc": {
+     "unit": "USD/BTC",
+     "description": "Observed or assumed new weighted basis.",
+     "min": 0,
+     "max": 1000000000
+    }
+   },
+   "output": {
+    "name": "rotation_revaluation_usd",
+    "unit": "USD",
+    "description": "Modeled change due to rotation alone.",
+    "min": -10000000000000000,
+    "max": 10000000000000000
+   },
+   "expression": {
+    "op": "mul",
+    "args": [
+     {
+      "var": "repriced_volume_btc"
+     },
+     {
+      "op": "sub",
+      "args": [
+       {
+        "var": "new_weighted_basis_usd_per_btc"
+       },
+       {
+        "var": "pool_mean_basis_usd_per_btc"
+       }
+      ]
+     }
+    ]
+   },
+   "assumptions": [
+    "Uniform prior basis is unlikely for heterogeneous UTXOs.",
+    "Excludes issuance, actual ownership changes and source revisions."
+   ],
+   "validation": {
+    "state": "unvalidated",
+    "note": "Treat as a deliberately restricted factor. The initial whole-model historical consistency test underfit realized capitalization."
+   }
+  }
+ ],
+ "note": "Accounting identities enforce definitions, not predictive relationships. Caller-defined candidates and empirical evaluations remain in the caller's harness; no automatic trust promotion."
+}

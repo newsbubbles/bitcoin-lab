@@ -44,7 +44,7 @@ def _from_words(high: int, low: int) -> float:
 
 
 def exp(x: float) -> float:
-    if x != x:
+    if math.isnan(x):
         return x
     if x > 7.09782712893383973096e02:
         return _INF
@@ -80,7 +80,7 @@ def exp(x: float) -> float:
 
 
 def log(x: float) -> float:
-    if x != x:
+    if math.isnan(x):
         return x
     if x < 0:
         return _NAN

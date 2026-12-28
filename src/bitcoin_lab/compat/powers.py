@@ -58,7 +58,7 @@ def _positive(x: float, y: float) -> float:
     return float(_CONTEXT.exp(exponent))
 
 
-def pow(x: float, y: float) -> float:  # noqa: A001
+def pow(x: float, y: float) -> float:
     """``x ** y`` with JavaScript rules. Never raises."""
     special = _special(x, y)
     if special is not None:

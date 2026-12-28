@@ -1,0 +1,490 @@
+{
+ "version": "0.4.0",
+ "model": "Bitcoin Market Systems Lab",
+ "disclaimer": "Synthetic scenario outcomes, not market forecasts or calibrated market probabilities. Hidden inputs and coefficients are assumptions. No trading execution.",
+ "parameters": {
+  "etf": {
+   "label": "ETF net spot demand",
+   "min": -600,
+   "max": 600,
+   "step": 10,
+   "default": 0,
+   "unit": "$M/day",
+   "description": "Actual market-facing flow from funds; negative is redemptions/sales."
+  },
+  "treasury": {
+   "label": "Treasury net spot demand",
+   "min": -300,
+   "max": 300,
+   "step": 5,
+   "default": 0,
+   "unit": "$M/day",
+   "description": "Direct corporate / institutional spot orders, separate from ETF demand."
+  },
+  "otc": {
+   "label": "Institutional OTC transfer",
+   "min": -600,
+   "max": 600,
+   "step": 10,
+   "default": 0,
+   "unit": "$M/day",
+   "description": "Positive moves coins from sticky holders to institutions off-book."
+  },
+  "leak": {
+   "label": "OTC spot leakage / hedging",
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "default": 15,
+   "unit": "%",
+   "description": "Portion of OTC demand routed to spot via dealers or hedges."
+  },
+  "retail": {
+   "label": "Active participants' discretionary demand",
+   "min": -600,
+   "max": 600,
+   "step": 10,
+   "default": 0,
+   "unit": "$M/day",
+   "description": "Negative represents active-owner sale pressure."
+  },
+  "sticky": {
+   "label": "Sticky-holder net spot demand",
+   "min": -300,
+   "max": 300,
+   "step": 5,
+   "default": 0,
+   "unit": "$M/day",
+   "description": "Positive is accumulation; negative is their spot distribution."
+  },
+  "miner": {
+   "label": "Miner sell share of issuance",
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "default": 70,
+   "unit": "%",
+   "description": "New issuance sold each day; remaining issuance accumulates."
+  },
+  "rotation": {
+   "label": "Same-owner wallet rotation",
+   "min": 0,
+   "max": 60000,
+   "step": 1000,
+   "default": 2000,
+   "unit": "BTC/day",
+   "description": "Reprices moved coins at today's price without changing ownership."
+  },
+  "depth": {
+   "label": "Initial one-sided depth per 1% price move",
+   "min": 25,
+   "max": 5000,
+   "step": 25,
+   "default": 550,
+   "unit": "$M",
+   "description": "Local price-impact scale. Not a historical estimate."
+  },
+  "deposit": {
+   "label": "Net exchange deposits / withdrawals",
+   "min": -30000,
+   "max": 30000,
+   "step": 500,
+   "default": 0,
+   "unit": "BTC/day",
+   "description": "Moves coins into or out of custody; no automatic sale."
+  },
+  "liquidity": {
+   "label": "Liquidity provision",
+   "min": 10,
+   "max": 200,
+   "step": 5,
+   "default": 100,
+   "unit": "%",
+   "description": "Market-maker willingness to maintain resting depth."
+  },
+  "refill": {
+   "label": "Book replenishment",
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "default": 65,
+   "unit": "%/day",
+   "description": "How quickly stressed liquidity recovers."
+  },
+  "fragility": {
+   "label": "Depth sensitivity to volatility",
+   "min": 0,
+   "max": 10,
+   "step": 0.25,
+   "default": 3,
+   "unit": "×",
+   "description": "Higher means depth contracts after volatile returns."
+  },
+  "long": {
+   "label": "New long futures exposure",
+   "min": -1000,
+   "max": 1000,
+   "step": 20,
+   "default": 0,
+   "unit": "$M/day",
+   "description": "Notional exposure, not a spot order."
+  },
+  "short": {
+   "label": "New short futures exposure",
+   "min": -1000,
+   "max": 1000,
+   "step": 20,
+   "default": 0,
+   "unit": "$M/day",
+   "description": "Notional exposure, not a spot sale."
+  },
+  "hedge": {
+   "label": "Derivative hedging transmitted to spot",
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "default": 20,
+   "unit": "%",
+   "description": "Simplified fraction of opening exposure and forced exits affecting spot."
+  },
+  "lev": {
+   "label": "Effective leverage",
+   "min": 1,
+   "max": 30,
+   "step": 1,
+   "default": 8,
+   "unit": "×",
+   "description": "Higher means smaller adverse moves cause modeled forced exits."
+  },
+  "feedback": {
+   "label": "Momentum / expectation sensitivity",
+   "min": 0,
+   "max": 10,
+   "step": 0.25,
+   "default": 2,
+   "unit": "×",
+   "description": "Positive returns attract demand; negative returns induce selling."
+  },
+  "shock": {
+   "label": "External confidence shock",
+   "min": -100,
+   "max": 100,
+   "step": 5,
+   "default": 0,
+   "unit": "index",
+   "description": "Decaying exogenous shock to demand expectations, not a price prediction."
+  },
+  "noise": {
+   "label": "Daily random shock intensity",
+   "min": 0,
+   "max": 5,
+   "step": 0.1,
+   "default": 0.55,
+   "unit": "%",
+   "description": "Seeded symmetric shocks; set zero for deterministic experiments."
+  },
+  "price0": {
+   "label": "Starting price",
+   "min": 10000,
+   "max": 150000,
+   "step": 500,
+   "default": 45000,
+   "unit": "USD",
+   "description": "Editable common starting price."
+  },
+  "rc0": {
+   "label": "Initial realized price",
+   "min": 10000,
+   "max": 120000,
+   "step": 500,
+   "default": 49500,
+   "unit": "USD",
+   "description": "Initial estimated average last-move price."
+  },
+  "ex0": {
+   "label": "Exchange custody overlay",
+   "min": 0.5,
+   "max": 6,
+   "step": 0.1,
+   "default": 3.5,
+   "unit": "M BTC",
+   "description": "Separate custody layer; beneficial ownership unchanged."
+  },
+  "oi0": {
+   "label": "Starting bilateral futures OI",
+   "min": 1,
+   "max": 75,
+   "step": 1,
+   "default": 20,
+   "unit": "$B",
+   "description": "Synthetic fixed-dollar bilateral exposure stock, not marked exchange open interest. Changes with modeled exposure creation/closure and forced exits, not price alone; distinct from BTC quantity and ownership."
+  },
+  "net0": {
+   "label": "Vulnerable long-side share",
+   "min": 10,
+   "max": 90,
+   "step": 5,
+   "default": 50,
+   "unit": "%",
+   "description": "Relative vulnerability, not unequal outstanding futures notional."
+  },
+  "issuance": {
+   "label": "New BTC issuance",
+   "min": 0,
+   "max": 600,
+   "step": 25,
+   "default": 450,
+   "unit": "BTC/day",
+   "description": "Simplified constant subsidy / block rate."
+  },
+  "days": {
+   "label": "Scenario duration",
+   "min": 1,
+   "max": 180,
+   "step": 1,
+   "default": 30,
+   "unit": "days",
+   "description": "Run bounded discrete daily steps."
+  },
+  "seed": {
+   "label": "Noise seed",
+   "min": 1,
+   "max": 999,
+   "step": 1,
+   "default": 42,
+   "unit": "seed",
+   "description": "Use identical seed to compare scenarios."
+  }
+ },
+ "presets": {
+  "neutral": {
+   "label": "Neutral / control",
+   "description": "No directional external flow. Ordinary issuance, liquidity, seeded noise.",
+   "values": {}
+  },
+  "accumulation": {
+   "label": "Sustained spot accumulation",
+   "description": "Positive ETF and treasury flows with patient coin holders and replenishing books.",
+   "values": {
+    "etf": 140,
+    "treasury": 50,
+    "sticky": 70,
+    "retail": 10,
+    "liquidity": 125,
+    "refill": 85,
+    "feedback": 1,
+    "noise": 0.3
+   }
+  },
+  "capitulation": {
+   "label": "Retail capitulation + OTC absorption",
+   "description": "Active sellers hit the order book while institutions acquire coins off-book. Ownership can shift even as price falls.",
+   "values": {
+    "retail": -230,
+    "otc": 230,
+    "leak": 5,
+    "sticky": -20,
+    "miner": 85,
+    "depth": 600,
+    "feedback": 3,
+    "refill": 60,
+    "noise": 0.5
+   }
+  },
+  "otc": {
+   "label": "OTC accumulation only",
+   "description": "Institutions absorb sticky holdings privately; zero direct order-book transmission. Compare with spot accumulation.",
+   "values": {
+    "otc": 200,
+    "leak": 0,
+    "miner": 0,
+    "feedback": 0,
+    "noise": 0
+   }
+  },
+  "squeeze": {
+   "label": "Short squeeze / fading liquidity",
+   "description": "Vulnerable shorts, institutional flow and an initial confidence shock can trigger a forced hedge feedback.",
+   "values": {
+    "etf": 80,
+    "depth": 350,
+    "short": 30,
+    "days": 7,
+    "net0": 25,
+    "lev": 18,
+    "hedge": 30,
+    "shock": 45,
+    "liquidity": 85,
+    "refill": 60,
+    "fragility": 3,
+    "feedback": 2,
+    "noise": 0.35
+   }
+  },
+  "cascade": {
+   "label": "Leveraged liquidation cascade",
+   "description": "Thin liquidity and vulnerable longs amplify risk-off selling. Forced exits can accelerate the loss.",
+   "values": {
+    "retail": -95,
+    "etf": -65,
+    "days": 7,
+    "depth": 350,
+    "long": 50,
+    "net0": 75,
+    "lev": 18,
+    "hedge": 30,
+    "shock": -15,
+    "liquidity": 75,
+    "refill": 50,
+    "fragility": 4,
+    "feedback": 2,
+    "noise": 0.35
+   }
+  },
+  "vacuum": {
+   "label": "Liquidity vacuum",
+   "description": "A modest sell flow in a thin book has a larger effect than the same sell flow in the neutral book.",
+   "values": {
+    "days": 10,
+    "depth": 180,
+    "liquidity": 70,
+    "refill": 45,
+    "retail": -65,
+    "noise": 0.25,
+    "fragility": 4,
+    "feedback": 1
+   }
+  },
+  "rotation": {
+   "label": "Custody rotation / false signal",
+   "description": "Large withdrawals and same-owner moves; no discretionary or forced spot demand, demonstrating ownership versus on-chain movement.",
+   "values": {
+    "rotation": 50000,
+    "deposit": -18000,
+    "miner": 0,
+    "noise": 0,
+    "feedback": 0,
+    "hedge": 0
+   }
+  },
+  "institutionalExit": {
+   "label": "ETF redemptions and dealer risk",
+   "description": "Institutional selling, weakened depth and defensive active owners.",
+   "values": {
+    "etf": -220,
+    "treasury": -25,
+    "retail": -80,
+    "depth": 400,
+    "liquidity": 75,
+    "feedback": 2.5,
+    "fragility": 4
+   }
+  }
+ },
+ "metrics": [
+  "price_return_pct",
+  "max_drawdown_pct",
+  "realized_cap_change_pct",
+  "institutional_btc_change",
+  "exchange_custody_change_btc",
+  "total_forced_exit_usd_m",
+  "peak_forced_exit_usd_m",
+  "end_depth_usd_m",
+  "end_oi_usd_m",
+  "end_price_usd",
+  "end_realized_cap_usd"
+ ],
+ "semantics": {
+  "ownership": "Conserved BTC owner buckets; miner issuance grows supply to cap. Dealer is balancing counterparty.",
+  "custody": "Separate location overlay, not owner stock. Deposits affect modeled depth without automatic sales.",
+  "price": "Local spot imbalance / depth; bounded nonlinear feedback; not calibrated.",
+  "realized_cap": "Repricing moved coins approximates last-movement value; not true global capital flow.",
+  "derivatives": "Matched long/short synthetic fixed-dollar exposure stock (futures_oi_usd_m, end_oi_usd_m); no automatic mark-to-market or native contract count. Observed marked USD OI requires contract-type-aware mapping. Only transmitted hedge fraction affects spot."
+ },
+ "operation_catalog": "operations.json",
+ "endpoints": [
+  "POST /api/v1/run",
+  "POST /api/v1/ensemble",
+  "POST /api/v1/compare",
+  "POST /api/v1/sweep",
+  "POST /api/v1/benchmark",
+  "POST /api/v1/signal-benchmark",
+  "POST /api/v1/declare-forecast",
+  "POST /api/v1/score-forecast",
+  "POST /api/v1/paper/open",
+  "POST /api/v1/paper/advance",
+  "GET /api/v1/invariants"
+ ],
+ "evidence_schema": {
+  "parameter_evidence": "Object keyed by parameter; fields classification (observed, reported, provider_estimate, proxy, assumption), value, unit, source_url and as_of for non-assumptions, note for proxy. Numeric value and unit must match effective parameter.",
+  "observations": "Array with metric, value, unit, as_of, source_url, classification, optional note; independent observations not automatically substituted into assumptions."
+ },
+ "limits": {
+  "seeds": 100,
+  "days": 180,
+  "sweep_points": 12,
+  "benchmark_trials": 100,
+  "signal_trials_per_split": 100
+ },
+ "examples": {
+  "ensemble": {
+   "scenario": {
+    "preset": "capitulation",
+    "overrides": {
+     "days": 30
+    }
+   },
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  },
+  "compare": {
+   "a": {
+    "preset": "otc"
+   },
+   "b": {
+    "preset": "otc",
+    "overrides": {
+     "leak": 50
+    }
+   },
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "metric": "price_return_pct"
+  },
+  "benchmark": {
+   "base": {
+    "preset": "capitulation"
+   },
+   "intervention": {
+    "depth": 1000
+   },
+   "nuisance": {
+    "retail": [
+     -300,
+     -50
+    ],
+    "lev": [
+     4,
+     20
+    ]
+   },
+   "metric": "max_drawdown_pct",
+   "direction": "decrease",
+   "trials": 30,
+   "seed": 17
+  }
+ }
+}
