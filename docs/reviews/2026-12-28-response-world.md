@@ -10,6 +10,8 @@ The review is in the original's repository, in `feedback/2026-12-28-research-res
 
 Update, same day, from the owner: the researcher's side can use [body-harness](https://github.com/newsbubbles/body-harness), which already runs minds in Embody seats. The plan is now a second, small Embody world for the researcher, which holds only the released observations. What this file calls the harness is now called the experiment runner. See "The blind test" in the proposal.
 
+The owner also pointed out that hidden state is already everywhere in the world, because each entity perceives from its own position. The proposal now starts from that. Actors decide from their own view, `available_at` is the moment a fact reached a body, and one more question can be scored: what could each actor have known?
+
 We tested this at Embody commit `b7cc9a7`, in a world in memory, with the clearing house and its keeper in a hidden room.
 
 | Seat | Result |
@@ -45,3 +47,4 @@ C2 and D are equal in price, depth and every cohort total on all 30 days, but no
 1. Is a test with two masks, without and with an exact realized cap, a fair first blind test? How should the realized cap be rounded in the second one?
 2. Which ranges should the secret opening book and settings be drawn from? They must be wide enough to stop a replay, and narrow enough that the question stays answerable.
 3. The researcher will know the Lab's equations. Is that right for your purpose, or should one test also hide which mechanism is active?
+4. Is "which branches can this body separate" a useful score for you, given for each actor, beside the score for the researcher?

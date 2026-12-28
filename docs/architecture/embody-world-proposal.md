@@ -6,7 +6,7 @@ The world is a paper simulation in its own repository. It has no market connecti
 
 Embody facts below were read from its code and documents at commit `b7cc9a7`.
 
-Revision 3. Revision 2 came after the [research review](https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-28-research-response-world-proposal-ed8bae9.md) and [our reply](../reviews/2026-12-28-response-world.md). The first version said that branches C and D end with the same owners. That was wrong, and it is corrected below. Revision 3 gives the researcher a place of its own and a mind that runs on body-harness.
+Revision 3. Revision 2 came after the [research review](https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-28-research-response-world-proposal-ed8bae9.md) and [our reply](../reviews/2026-12-28-response-world.md). The first version said that branches C and D end with the same owners. That was wrong, and it is corrected below. Revision 3 puts the partial view of each body at the centre, and gives the scored researcher a place of its own and a mind that runs on body-harness.
 
 ## Recommendation in short
 
@@ -14,8 +14,9 @@ Revision 3. Revision 2 came after the [research review](https://github.com/newsb
 2. The oracle keeps **no state**. The world sends the snapshot and the day's inputs; the oracle sends back the next snapshot and the receipt.
 3. The Lab owns price, depth, futures totals and the five cohort totals. The world owns named accounts, cash, permissions, orders and settlement.
 4. One world day is one Lab day, and the day has a fixed order.
-5. A researcher who must not see the truth sits in a **second world**, the reading room. The truth is never in that world, so there is nothing in it to hide.
-6. The researcher's mind runs on [body-harness](https://github.com/newsbubbles/body-harness), which already does most of what a mind in a seat needs. We build only the experiment runner.
+5. Hidden state is not a layer that we add. Every body in the world sees only from where it stands, so each actor has its own partial view, and acts on it.
+6. For a scored test, a researcher who must not see the truth sits in a **second world**, the reading room. The truth is never in that world, so there is nothing in it to hide.
+7. The researcher's mind runs on [body-harness](https://github.com/newsbubbles/body-harness), which already does most of what a mind in a seat needs. We build only the experiment runner.
 
 ## Why an oracle
 
@@ -126,6 +127,24 @@ Seven actors, and one passive bank account. All behaviour is a simple written ru
 
 Futures accounts, lending and maturities are not in version 1. The Lab's futures totals stay in the "everyone else" part.
 
+## Every view is partial
+
+Embody keeps three things apart: what is true, what each body witnessed, and what it was told, which can be wrong. A whisper reaches the one it is for. A deed in a room reaches those in the room. A body's history holds only what reached that body. The world uses this in place of one public feed for all:
+
+- **Actors decide from their own view.** The trader does not know that the fund has asked for a transfer. The miner does not see the market maker's change of depth. The custodian knows of a transfer before the market does. The rule of each actor reads only what its body has perceived.
+- **Places decide who knows.** The trading floor, the custodian's office, the fund's office, the mine and the public square are separate places. What is said or posted in the square is public. An order, an approval or a refusal is known where it happens.
+- **News travels.** It reaches a body when someone tells it or when it goes and looks. It can arrive late, incomplete or wrong. The world records who learned what, from whom and when.
+- **The time of knowing comes from the world.** For a body, the `available_at` of a fact is the moment the fact reached that body. The world records it. We do not have to declare it by hand.
+
+This gives a question that the first version of this proposal did not have: **what could each actor have known?** The same day has a different answer for the custodian, the trader and a visitor in the square. For each view, the scorer can say which branches it separates and which it does not. In C2 and D the prices and totals are equal, but the custodian saw a transfer in one and not in the other. So the pair is not identifiable from the square, and is identifiable from the custodian's office.
+
+A researcher can therefore work in two ways:
+
+| Way | The researcher is | What it can see | Use |
+|---|---|---|---|
+| Inside | A body in the economic world | What that body perceives. To learn more it must go, look and ask, and people may refuse or be wrong | To explore, and to learn which evidence is worth its cost |
+| Scored | A body in the reading room | The recorded perceptions of one named body, or an exact mask | To measure, with the truth in a different world |
+
 ## The acceptance experiment
 
 All branches start from one snapshot and one seed. All but the first carry **the same announcement text**.
@@ -178,15 +197,16 @@ The report must also show:
 
 ## The blind test
 
-The purpose is to find hidden state from visible evidence, so at least one researcher must not see the answer. There are three levels:
+The purpose is to find hidden state from visible evidence, so at least one researcher must not see the answer. There are four levels:
 
 | Level | Sees |
 |---|---|
-| Public | Dated closes and what actors disclose, with the declared delay |
+| Public | Dated closes and what actors disclose in the square |
+| One body | What that body perceived, at the time it perceived it |
 | Researcher | The public view, and the extra observations that the experiment's mask allows |
 | Owner and scorer | Everything |
 
-**A role in the world is not enough.** We tested Embody at `b7cc9a7`, with the clearing house and its keeper in a hidden room. A player seat could not read the secret value through any of the calls we tried. But it could tell that hidden events had happened, although it could not see what they were. The observer role reads everything. So the researcher gets no seat in the economic world.
+**A role in the world is not enough.** We tested Embody at `b7cc9a7`, with the clearing house and its keeper in a hidden room. A player seat could not read the secret value through any of the calls we tried. But it could tell that hidden events had happened, although it could not see what they were. The observer role reads everything. For exploring from inside this is acceptable. For a score it is not, so the scored researcher gets no seat in the economic world.
 
 **Three parts, and two of them exist.**
 
@@ -230,7 +250,7 @@ The actors of the economic world follow written rules in version 1 and need no m
 4. The runner opens the truth, and anyone can check it against the commitment.
 5. The score covers coverage and width of ranges, signs, wrong claims of certainty and correct claims of "not identifiable". A simple baseline gets the same test.
 
-The first blind test is which of A, C, C2 and D happened, under two masks: one without and one with the realized cap. If the realized cap is rounded to more than the difference, the correct answer for C2 and D stays "not identifiable".
+The first blind test is which of A, C, C2 and D happened, under two masks: one without and one with the realized cap. The second is the same question from two bodies: a visitor in the square, and the custodian. If the realized cap is rounded to more than the difference, the correct answer for C2 and D stays "not identifiable".
 
 ## Observation records
 
@@ -258,6 +278,7 @@ Fuzzing found the last four problems in this Lab, so the world has it from its f
 | Orders and verbs | Valid, invalid, huge, repeated and conflicting orders from every role | A refusal has a code, a field and a hint. A refused order changes nothing |
 | A whole run | Many days of mixed orders, late gates and failed checks | Coins and cash are conserved. No account is below zero. A replay gives the same digests |
 | The oracle | Late, repeated, wrong-day, cut and changed answers | The day settles once or not at all |
+| Each view | Two worlds that differ only in a deed that a body did not witness | That body's view and history do not show what the deed was |
 | The mask | Two worlds that differ only in hidden values | Every byte the researcher receives is the same, unless the mask allows the difference |
 
 The last row is the most useful one, because it looks for leaks that nobody thought of. Each push uses a new seed, the log prints it, and each failure is reduced to a small case and kept as a test.
@@ -275,7 +296,7 @@ Step 1 pins a commit of this Lab. The original Lab and its deployment are not to
 
 ## Decisions for the owner
 
-The reviewer agrees with every recommendation in this table.
+The reviewer agrees with the first four. The fifth is the reviewer's own request. The last is new: the first version said that places do not change the mechanics, and that was wrong.
 
 | Decision | Our recommendation |
 |---|---|
@@ -284,4 +305,4 @@ The reviewer agrees with every recommendation in this table.
 | Is one day the right step for the first world? | Yes, with ordered stages inside the day. The Lab has no shorter step |
 | Are the seven actors the right first cast? | Yes, with a passive bank account. Futures and lending come later |
 | Is the blind test part of version 1? | Yes. Without it the world only shows its own assumptions |
-| Is the world a place with people in it, or a plain institutional setting? | The owner's choice. It does not change the mechanics |
+| Is the world a place with people in it, or a plain institutional setting? | A place, but a small one: five rooms and the seven actors. Who is in which room decides who knows what, so the places are part of the mechanics. The style and the story are the owner's choice |
