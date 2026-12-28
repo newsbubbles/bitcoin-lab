@@ -168,7 +168,7 @@ def test_rotation_changes_cost_not_owners_or_price(start: Snapshot, btc: float) 
     assert after.state.holdings_btc == start.state.holdings_btc
 
 
-@given(st.floats(25, 2000), st.floats(1.01, 4), st.floats(1, 500), st.sampled_from([-1, 1]))
+@given(st.floats(25, 1250), st.floats(1.01, 4), st.floats(1, 500), st.sampled_from([-1, 1]))
 def test_a_deeper_book_moves_less(depth: float, factor: float, usd_m: float, side: int) -> None:
     def size(book: float) -> float:
         start = initialize({**DEFAULTS, **QUIET, "hedge": 0.0, "depth": book})

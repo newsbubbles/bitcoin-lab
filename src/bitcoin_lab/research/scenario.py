@@ -13,11 +13,11 @@ from bitcoin_lab.compat.timestamps import parse_ms
 from bitcoin_lab.domain.errors import LabError
 from bitcoin_lab.domain.parameters import (
     DEFAULTS,
-    INTEGER_PARAMETERS,
     MODEL_DESCRIPTION,
     MODEL_VERSION,
     PARAMETERS,
     PRESETS,
+    parameter_problem,
 )
 from bitcoin_lab.domain.state import Snapshot
 from bitcoin_lab.engine.scenario import simulate
@@ -67,10 +67,8 @@ def bounded(value: float, minimum: float, maximum: float, label: str) -> float:
 
 
 def check_parameter(name: str, value: float) -> None:
-    spec = PARAMETERS[name]
-    bounded(value, spec.minimum, spec.maximum, name)
-    if name in INTEGER_PARAMETERS and value != int(value):
-        refuse(name + " must be an integer")
+    if problem := parameter_problem(name, value):
+        refuse(problem)
 
 
 class Scenario(NamedTuple):

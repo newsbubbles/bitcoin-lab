@@ -6,24 +6,27 @@ It is not a forecast and not a trading tool. Its coefficients are declared assum
 
 ## Status
 
-Work in progress. The original stays the reference until its owner accepts this port.
+Ready for review. The original stays the reference until its owner accepts this port.
 
 | Part | State |
 |---|---|
-| Audit of the original, with golden fixtures from commit `c4fe337` | Ready for review |
-| Number, text, date and random rules (`compat`) | Matches every frozen case |
-| Daily engine, snapshots and forks (`domain`, `engine`) | Matches all 531 frozen trajectories |
-| Relationships and the 18 operations | Matches all 254 frozen calls and the 3 published contracts, character for character |
-| Command line, HTTP and MCP | Not started. The `bitcoin-lab` command does not work yet. |
-| Property tests, CI, parity report | Not started |
+| Audit of the original, with golden fixtures from commit `c4fe337` | Done |
+| Daily engine, snapshots and forks | Matches all 531 frozen trajectories |
+| Relationships and the 18 operations | Matches all 254 frozen calls, and 40,000 fresh random calls |
+| Command line, HTTP and MCP | Match the original's 34 frozen exchanges |
+| Property tests, CI on Linux, Windows and macOS | Done |
+| Fixes for the original's defects | None made. They wait for the owner's decision. |
+| An outside world that uses the Lab | Not started |
 
 ## Where to start a review
 
-1. [`docs/audit/audit.md`](docs/audit/audit.md): bugs, model assumptions and possible extensions, kept apart. The port keeps every listed behaviour on purpose.
-2. [`docs/migration/declared-differences.md`](docs/migration/declared-differences.md): the four places where the port differs. Each needs acceptance.
-3. [`docs/architecture/architecture.md`](docs/architecture/architecture.md): layers and the seams for an outside world.
-4. [`docs/migration/verification-matrix.md`](docs/migration/verification-matrix.md): what is compared, and how strictly. It lists the full plan, so some test files it names do not exist yet.
-5. `src/bitcoin_lab/engine/step.py`: the only place where a new market state is made.
+1. [`docs/migration/parity-report.md`](docs/migration/parity-report.md): what matches, and what that does not show.
+2. [`docs/audit/audit.md`](docs/audit/audit.md): bugs, model assumptions and possible extensions, kept apart. The port keeps every listed behaviour on purpose.
+3. [`docs/migration/declared-differences.md`](docs/migration/declared-differences.md): the five places where the port differs. Each needs acceptance.
+4. [`docs/architecture/architecture.md`](docs/architecture/architecture.md): layers and the seams for an outside world.
+5. [`docs/semantics/state-and-inputs.md`](docs/semantics/state-and-inputs.md): what each number means, its limits and the refusals.
+6. [`docs/reviews/`](docs/reviews/): answers to reviews.
+7. `src/bitcoin_lab/engine/step.py`: the only place where a new market state is made.
 
 ## Run it
 
@@ -47,3 +50,11 @@ start = initialize(DEFAULTS)  # or drive it day by day
 day_one = step(start, DayInputs(day=1, etf_usd_m=100.0))
 print(day_one.snapshot.state.price_usd, day_one.receipt.flows)
 ```
+
+```
+uv run bitcoin-lab run_scenario '{"scenario":{"preset":"capitulation"}}'
+uv run bitcoin-lab serve    # HTTP, this machine only
+uv run bitcoin-lab mcp      # MCP over standard input and output
+```
+
+[Running the Lab](docs/operations/running.md) has the client settings, limits and speed. The [migration map](docs/migration/migration-map.md) shows where each part of the original went.

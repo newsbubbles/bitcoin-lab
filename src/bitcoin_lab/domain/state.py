@@ -5,57 +5,32 @@ All of them are immutable. Units are in the field names.
 
 from __future__ import annotations
 
-import math
-from collections.abc import Mapping
 from dataclasses import dataclass, fields
 from typing import Any, NamedTuple, Self
 
 from bitcoin_lab.compat.rng import LegacyRng
-from bitcoin_lab.domain.errors import LabError
+from bitcoin_lab.domain.checks import exact_keys, failure, finite, integer
+from bitcoin_lab.domain.parameters import PARAMETERS
 
 PROFILE = "legacy-0.4.0"
 SNAPSHOT_FORMAT = "bitcoin-lab/snapshot/1"
 MAX_SUPPLY_BTC = 21_000_000.0
-MAX_DAY = 2**53
-"""Past this, JSON readers can no longer tell neighbouring integers apart."""
 ROUNDING_BTC = 1e-5
 """The original's own allowance for rounding in the coin ledger."""
+ROUNDING_REALIZED_CAP = 1e-9
+"""Allowed gap, as a share, between realized cap and the sum of holdings times cost basis."""
 
+# What the daily step can produce. A state outside these limits did not come from this profile.
+PRICE_FLOOR_USD = 500.0
+DEPTH_LIMITS_USD_M = (20.0, 15_000.0)
+OPEN_INTEREST_LIMITS_USD_M = (100.0, 150_000.0)
+LONG_SHARE_LIMITS = (0.05, 0.95)
+RETURN_LIMITS = (-0.25, 0.3)
+"""Slightly wider than one day's largest move, exp(-0.25) - 1 to exp(0.25) - 1."""
 
-def _fail(field: str, message: str, code: str = "INVALID_STATE") -> LabError:
-    return LabError(code, field, message, "Correct this field. Missing data is never read as zero.")
-
-
-def finite(value: object, field: str, minimum: float = -math.inf, maximum: float = math.inf) -> float:
-    """Read a number strictly: no booleans, no text, no NaN, no infinity."""
-    if type(value) is float and minimum <= value <= maximum and value - value == 0:
-        return value
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise _fail(field, "Expected a number")
-    try:
-        number = float(value)
-    except OverflowError:
-        number = math.inf
-    if not math.isfinite(number):
-        raise _fail(field, "Expected a finite number")
-    if not minimum <= number <= maximum:
-        raise _fail(field, f"Expected a number from {minimum} to {maximum}")
-    return number
-
-
-def _integer(value: object, field: str, minimum: int, maximum: int = MAX_DAY) -> int:
-    if type(value) is not int or not minimum <= value <= maximum:
-        raise _fail(field, f"Expected an integer from {minimum} to {maximum}")
-    return value
-
-
-def _exact_keys(value: object, names: list[str], field: str) -> dict[str, Any]:
-    if not isinstance(value, Mapping):
-        raise _fail(field, "Expected an object")
-    missing, unknown = [n for n in names if n not in value], [k for k in value if k not in names]
-    if missing or unknown:
-        raise _fail(field, f"Missing fields {missing}, unknown fields {unknown}")
-    return dict(value)
+# The most an outside world may ask for in one day. Far above any real day, and far below overflow.
+MAX_DAY_USD_M = 1e6
+MAX_DAY_BTC = MAX_SUPPLY_BTC
 
 
 class Cohorts(NamedTuple):
@@ -85,12 +60,28 @@ class Mechanism:
     noise: float
 
     def __post_init__(self) -> None:
-        for name in ("refill_pct", "otc_leak_pct", "miner_sell_pct", "hedge_pct"):
-            object.__setattr__(self, name, finite(getattr(self, name), name, 0, 100))
-        for name in ("reference_exchange_btc", "liquidity_pct", "fragility", "leverage", "noise"):
-            object.__setattr__(self, name, finite(getattr(self, name), name, 0))
-        for name in ("reference_depth_usd_m", "feedback"):
-            object.__setattr__(self, name, finite(getattr(self, name), name))
+        for name, minimum, maximum in _MECHANISM_LIMITS:
+            object.__setattr__(self, name, finite(getattr(self, name), f"mechanism.{name}", minimum, maximum))
+
+
+def _mechanism_limits(name: str, parameter: str, scale: float = 1.0) -> tuple[str, float, float]:
+    spec = PARAMETERS[parameter]
+    return name, spec.minimum * scale, spec.maximum * scale
+
+
+_MECHANISM_LIMITS = (
+    _mechanism_limits("reference_depth_usd_m", "depth"),
+    _mechanism_limits("reference_exchange_btc", "ex0", 1e6),
+    _mechanism_limits("liquidity_pct", "liquidity"),
+    _mechanism_limits("refill_pct", "refill"),
+    _mechanism_limits("fragility", "fragility"),
+    _mechanism_limits("otc_leak_pct", "leak"),
+    _mechanism_limits("miner_sell_pct", "miner"),
+    _mechanism_limits("leverage", "lev"),
+    _mechanism_limits("hedge_pct", "hedge"),
+    _mechanism_limits("feedback", "feedback"),
+    _mechanism_limits("noise", "noise"),
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,19 +101,40 @@ class MarketState:
     last_return: float
 
     def __post_init__(self) -> None:
-        _integer(self.day, "state.day", 0)
-        finite(self.price_usd, "state.price_usd", 1e-9)
+        integer(self.day, "state.day", 0)
+        finite(self.price_usd, "state.price_usd", PRICE_FLOOR_USD)
         finite(self.realized_cap_usd, "state.realized_cap_usd", 0)
         finite(self.supply_btc, "state.supply_btc", 0, MAX_SUPPLY_BTC + ROUNDING_BTC)
         for group, amount in zip(Cohorts._fields, self.holdings_btc, strict=True):
             finite(amount, f"state.holdings_btc.{group}", -ROUNDING_BTC)
         for group, amount in zip(Cohorts._fields, self.cost_basis_usd, strict=True):
-            finite(amount, f"state.cost_basis_usd.{group}")
+            finite(amount, f"state.cost_basis_usd.{group}", 0)
         finite(self.exchange_btc, "state.exchange_btc", 0, self.supply_btc + ROUNDING_BTC)
-        finite(self.depth_usd_m, "state.depth_usd_m", 1e-9)
-        finite(self.open_interest_usd_m, "state.open_interest_usd_m", 0)
-        finite(self.vulnerable_long_share, "state.vulnerable_long_share", 0, 1)
-        finite(self.last_return, "state.last_return", -1)
+        finite(self.depth_usd_m, "state.depth_usd_m", *DEPTH_LIMITS_USD_M)
+        finite(self.open_interest_usd_m, "state.open_interest_usd_m", *OPEN_INTEREST_LIMITS_USD_M)
+        finite(self.vulnerable_long_share, "state.vulnerable_long_share", *LONG_SHARE_LIMITS)
+        finite(self.last_return, "state.last_return", *RETURN_LIMITS)
+        self._check_ledgers()
+
+    def _check_ledgers(self) -> None:
+        """Each field can be valid while the whole is impossible, so compare the fields too."""
+        error = self.ledger_error_btc
+        if not abs(error) <= ROUNDING_BTC:
+            raise failure(
+                "state.holdings_btc",
+                f"Holdings add up to {error:+} BTC against supply_btc. They must be equal",
+                "INCONSISTENT_STATE",
+            )
+        held = 0.0
+        for amount, basis in zip(self.holdings_btc, self.cost_basis_usd, strict=True):
+            held += amount * basis
+        gap = self.realized_cap_usd - held
+        if not abs(gap) <= ROUNDING_REALIZED_CAP * max(held, self.realized_cap_usd):
+            raise failure(
+                "state.realized_cap_usd",
+                f"Realized cap is {gap:+} USD against holdings times cost basis. They must be equal",
+                "INCONSISTENT_STATE",
+            )
 
     @property
     def ledger_error_btc(self) -> float:
@@ -139,7 +151,8 @@ class DayInputs:
 
     A positive spot amount buys and a negative one sells. ``otc_usd_m`` moves coins from sticky holders
     to institutions, and ``deposit_btc`` moves custody only. Requests can be cut by available coins; the
-    step's receipt says by how much. The Lab has no cash, so the caller must check that a buyer can pay.
+    step's receipt says by how much. One request can be at most ``MAX_DAY_USD_M`` or ``MAX_DAY_BTC``. The
+    Lab has no cash, so the caller must check that a buyer can pay.
     """
 
     day: int
@@ -156,17 +169,20 @@ class DayInputs:
     rotation_btc: float = 0.0
 
     def __post_init__(self) -> None:
-        _integer(self.day, "inputs.day", 1)
-        for name, minimum in _DAY_AMOUNTS:
+        integer(self.day, "inputs.day", 1)
+        for name, minimum, maximum in _DAY_AMOUNTS:
             given = getattr(self, name)
-            amount = finite(given, f"inputs.{name}", minimum)
+            amount = finite(given, f"inputs.{name}", minimum, maximum)
             if amount is not given:
                 object.__setattr__(self, name, amount)
 
 
-_DAY_AMOUNTS = tuple(
-    (f.name, 0.0 if f.name in ("issuance_btc", "rotation_btc") else -math.inf) for f in fields(DayInputs)[1:]
-)
+def _day_limits(name: str) -> tuple[str, float, float]:
+    most = MAX_DAY_BTC if name.endswith("_btc") else MAX_DAY_USD_M
+    return name, 0.0 if name in ("issuance_btc", "rotation_btc") else -most, most
+
+
+_DAY_AMOUNTS = tuple(_day_limits(f.name) for f in fields(DayInputs)[1:])
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,16 +208,16 @@ class Snapshot:
     @classmethod
     def from_dict(cls, value: object) -> Self:
         """Read a snapshot strictly. Every field must be present and valid."""
-        top = _exact_keys(value, ["format", "profile", "mechanism", "state", "rng_word"], "snapshot")
+        top = exact_keys(value, ["format", "profile", "mechanism", "state", "rng_word"], "snapshot")
         if top["format"] != SNAPSHOT_FORMAT or top["profile"] != PROFILE:
-            raise _fail("snapshot.format", f"Expected format {SNAPSHOT_FORMAT} and profile {PROFILE}")
-        mechanism = _exact_keys(top["mechanism"], [f.name for f in fields(Mechanism)], "mechanism")
-        state = _exact_keys(top["state"], [f.name for f in fields(MarketState)], "state")
+            raise failure("snapshot.format", f"Expected format {SNAPSHOT_FORMAT} and profile {PROFILE}")
+        mechanism = exact_keys(top["mechanism"], [f.name for f in fields(Mechanism)], "mechanism")
+        state = exact_keys(top["state"], [f.name for f in fields(MarketState)], "state")
         for name in ("holdings_btc", "cost_basis_usd"):
-            groups = _exact_keys(state[name], list(Cohorts._fields), f"state.{name}")
+            groups = exact_keys(state[name], list(Cohorts._fields), f"state.{name}")
             state[name] = Cohorts(**{k: finite(v, f"state.{name}.{k}") for k, v in groups.items()})
         for name, amount in state.items():
             if name not in ("day", "holdings_btc", "cost_basis_usd"):
                 state[name] = finite(amount, f"state.{name}")
-        word = _integer(top["rng_word"], "rng_word", 0, 2**32 - 1)
+        word = integer(top["rng_word"], "rng_word", 0, 2**32 - 1)
         return cls(Mechanism(**mechanism), MarketState(**state), LegacyRng(word))

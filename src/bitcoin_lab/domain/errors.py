@@ -24,6 +24,10 @@ class LabError(Exception):
         self.hint = hint
         self.details = dict(details or {})
 
+    def __reduce__(self) -> tuple[Any, ...]:
+        """Lets the error cross a process boundary, where only ``args`` would be kept."""
+        return type(self), (self.code, self.field, self.message, self.hint, self.details)
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "code": self.code,

@@ -12,10 +12,15 @@ from typing import NamedTuple
 
 from bitcoin_lab.compat.arithmetic import total
 from bitcoin_lab.compat.fdlibm import exp
-from bitcoin_lab.domain.state import MAX_SUPPLY_BTC, Cohorts
+from bitcoin_lab.domain.state import (
+    DEPTH_LIMITS_USD_M,
+    LONG_SHARE_LIMITS,
+    MAX_SUPPLY_BTC,
+    OPEN_INTEREST_LIMITS_USD_M,
+    Cohorts,
+)
 
 MAX_DAILY_LOG_RETURN = 0.25
-PRICE_FLOOR_USD = 500.0
 
 
 def clamp(value: float, low: float, high: float) -> float:
@@ -76,8 +81,10 @@ def add_exposure(
     open_interest: float, long_share: float, new_long: float, new_short: float
 ) -> tuple[float, float]:
     """Matched open interest and the vulnerable long share after new futures demand."""
-    open_interest = clamp(open_interest + (new_long + new_short) * 0.5, 100, 150000)
-    long_share = clamp(long_share + (new_long - new_short) / (max(open_interest, 500) * 4), 0.05, 0.95)
+    open_interest = clamp(open_interest + (new_long + new_short) * 0.5, *OPEN_INTEREST_LIMITS_USD_M)
+    long_share = clamp(
+        long_share + (new_long - new_short) / (max(open_interest, 500) * 4), *LONG_SHARE_LIMITS
+    )
     return open_interest, long_share
 
 
@@ -96,7 +103,7 @@ def next_depth(
     custody = clamp(math.sqrt((exchange_btc + 250000) / (reference_exchange_btc + 250000)), 0.45, 1.8)
     target = reference_depth * liquidity_pct / 100 * custody
     stressed = depth * exp(-fragility * abs(last_return))
-    return clamp(stressed + (target - stressed) * refill_pct / 100, 20, 15000)
+    return clamp(stressed + (target - stressed) * refill_pct / 100, *DEPTH_LIMITS_USD_M)
 
 
 def log_impact(flow_usd_m: float, depth_usd_m: float) -> float:

@@ -11,7 +11,7 @@ requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Nathaniel Gibson" }]
-classifiers = ["Programming Language :: Python :: 3.11", "Programming Language :: Python :: 3.12", "Programming Language :: Python :: 3.13", "Typing :: Typed"]
+classifiers = ["Programming Language :: Python :: 3.11", "Programming Language :: Python :: 3.12", "Programming Language :: Python :: 3.13", "Programming Language :: Python :: 3.14", "Typing :: Typed"]
 dependencies = []
 
 [project.scripts]
@@ -37,6 +37,7 @@ include = ["src", "tests", "docs", "tools", "README.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["tools/legacy"]
 addopts = "-q --strict-markers"
 
 [tool.mypy]
@@ -46,13 +47,13 @@ mypy_path = "src"
 
 [tool.ruff]
 line-length = 110
-src = ["src", "tests"]
+src = ["src", "tests", "tools/legacy"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF", "PL", "T20", "DTZ", "S", "N", "C4", "PTH"]
 ignore = ["PLR2004", "PLR0913", "RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "PLR", "PLC"]
-"tools/**" = ["T20", "S"]
+"tests/**" = ["S101", "S311", "PLR", "PLC"]
+"tools/**" = ["T20", "S", "PLR", "PLC"]
 "src/bitcoin_lab/adapters/cli.py" = ["T20"]

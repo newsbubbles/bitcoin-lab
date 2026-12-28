@@ -6,6 +6,8 @@ from collections.abc import Iterator, Mapping
 
 from bitcoin_lab.compat.fdlibm import exp
 from bitcoin_lab.compat.rng import LegacyRng
+from bitcoin_lab.domain.checks import integer
+from bitcoin_lab.domain.parameters import check_parameters
 from bitcoin_lab.domain.state import Cohorts, DayInputs, MarketState, Mechanism, Snapshot
 from bitcoin_lab.engine.step import Trajectory, run
 
@@ -17,8 +19,8 @@ STARTING_HOLDINGS_BTC = Cohorts(
 
 
 def initialize(parameters: Mapping[str, float]) -> Snapshot:
-    """Day zero for a complete set of scenario parameters."""
-    q = parameters
+    """Day zero for a complete set of scenario parameters. An invalid set is refused."""
+    q = check_parameters(parameters)
     exchange = q["ex0"] * 1e6
     mechanism = Mechanism(
         reference_depth_usd_m=q["depth"],
@@ -50,7 +52,7 @@ def initialize(parameters: Mapping[str, float]) -> Snapshot:
     return Snapshot(mechanism, state, LegacyRng.from_seed(int(q["seed"])))
 
 
-def inputs_for(parameters: Mapping[str, float], day: int) -> DayInputs:
+def _inputs_for(parameters: Mapping[str, float], day: int) -> DayInputs:
     q = parameters
     return DayInputs(
         day=day,
@@ -69,10 +71,14 @@ def inputs_for(parameters: Mapping[str, float], day: int) -> DayInputs:
 
 
 def schedule(parameters: Mapping[str, float], days: int, first_day: int = 1) -> Iterator[DayInputs]:
-    return (inputs_for(parameters, day) for day in range(first_day, first_day + days))
+    """The same inputs for each day, with the decaying shock. Checked before the first day is made."""
+    checked = check_parameters(parameters)
+    integer(days, "days", 0, code="INVALID_PARAMETERS")
+    integer(first_day, "first_day", 1, code="INVALID_PARAMETERS")
+    return (_inputs_for(checked, day) for day in range(first_day, first_day + days))
 
 
 def simulate(parameters: Mapping[str, float], days: int | None = None) -> Trajectory:
     """Run a complete parameter set for ``days``, by default its own duration."""
-    length = int(parameters["days"]) if days is None else days
-    return run(initialize(parameters), schedule(parameters, length))
+    checked = check_parameters(parameters)
+    return run(initialize(checked), schedule(checked, int(checked["days"]) if days is None else days))

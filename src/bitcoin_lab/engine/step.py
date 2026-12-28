@@ -2,14 +2,22 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from typing import NamedTuple
 
 from bitcoin_lab.compat.arithmetic import total
 from bitcoin_lab.compat.fdlibm import exp
 from bitcoin_lab.domain.errors import LabError
-from bitcoin_lab.domain.state import Cohorts, DayInputs, MarketState, Snapshot
+from bitcoin_lab.domain.state import (
+    OPEN_INTEREST_LIMITS_USD_M,
+    PRICE_FLOOR_USD,
+    Cohorts,
+    DayInputs,
+    MarketState,
+    Snapshot,
+)
 from bitcoin_lab.engine import mechanisms as m
 
 
@@ -40,6 +48,19 @@ class StepReceipt:
     forced_exit_usd_m: float
     transfers: tuple[m.Transfer, ...]
     realized_cap_change_usd: float
+
+    def __post_init__(self) -> None:
+        for name in _RESULTS:
+            if not math.isfinite(getattr(self, name)):
+                raise LabError(
+                    "NON_FINITE_RESULT",
+                    f"receipt.{name}",
+                    "The day's arithmetic did not give a finite number, so the day did not happen",
+                    "Use smaller inputs, or start from a state inside the documented limits.",
+                )
+
+
+_RESULTS = tuple(f.name for f in fields(StepReceipt) if f.type == "float")
 
 
 class StepResult(NamedTuple):
@@ -124,7 +145,7 @@ def step(snapshot: Snapshot, inputs: DayInputs) -> StepResult:
         leverage=q.leverage,
         hedge_pct=q.hedge_pct,
     )
-    open_interest = max(100.0, open_interest - exits.notional_usd_m)
+    open_interest = max(OPEN_INTEREST_LIMITS_USD_M[0], open_interest - exits.notional_usd_m)
     flows.append(Flow("Forced exits / hedge proxy", "active", exits.spot_flow_usd_m))
 
     requested: dict[str, float] = {}
@@ -132,7 +153,7 @@ def step(snapshot: Snapshot, inputs: DayInputs) -> StepResult:
         requested[flow.owner] = requested.get(flow.owner, 0.0) + flow.usd_m * unit
     demand = m.feasible_demand(requested, ledger.holdings)
     net = total(demand.values()) / unit
-    price = max(m.PRICE_FLOOR_USD, start * exp(m.log_impact(net, depth)))
+    price = max(PRICE_FLOOR_USD, start * exp(m.log_impact(net, depth)))
     execution = (start + price) / 2
     for owner, btc in demand.items():
         if btc < 0:

@@ -1,9 +1,11 @@
 """Whatever arrives, an operation answers with plain JSON or refuses with a structured error."""
 
 import copy
+import gzip
 import json
 import math
 import random
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -15,6 +17,7 @@ from bitcoin_lab.adapters.service import Service
 from bitcoin_lab.compat.text import dumps
 from bitcoin_lab.domain.errors import LabError
 from bitcoin_lab.operations import OPERATIONS, execute_operation
+from mutate import change
 
 settings.register_profile("fixed", derandomize=True, deadline=None, max_examples=150)
 settings.load_profile("fixed")
@@ -87,6 +90,24 @@ def test_almost_right_arguments(name: str) -> None:
     check()
 
 
+FROZEN = Path(__file__).parents[1] / "parity/fixtures/operations.json.gz"
+ANSWERED = [
+    c for c in json.loads(gzip.decompress(FROZEN.read_bytes())) if c["ok"] and len(c["text"]) < 40_000
+]
+
+
+@pytest.mark.parametrize("name", LIGHT)
+def test_small_changes_to_working_calls(name: str) -> None:
+    """These get past validation, so the calculations behind it meet unusual numbers too."""
+    working = [c.get("args", {}) for c in ANSWERED if c["operation"] == name] or [{"extra": 1}]
+    pick = random.Random(name)
+    for _ in range(60):
+        arguments = copy.deepcopy(pick.choice(working))
+        for _ in range(pick.choice([1, 1, 2])):
+            change(pick, arguments)
+        check_answer(name, arguments)
+
+
 @given(
     st.text(max_size=60) | json_values.map(dumps), st.sampled_from(["/mcp", "/api/v1/run", "/api/v1/sweep"])
 )
@@ -110,6 +131,6 @@ def test_reordered_keys_give_the_same_market() -> None:
     names = list(overrides)
     expected = execute_operation("run_scenario", {"scenario": {"overrides": overrides}})["result"]
     for shuffle in range(5):
-        random.Random(shuffle).shuffle(names)  # noqa: S311
+        random.Random(shuffle).shuffle(names)
         arguments = {"scenario": {"overrides": {n: overrides[n] for n in names}}}
         assert execute_operation("run_scenario", arguments)["result"] == expected

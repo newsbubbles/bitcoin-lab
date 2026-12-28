@@ -5,12 +5,13 @@ The package is a set of pure functions with thin adapters around them. Lower lay
 | Layer | Holds | May import |
 |---|---|---|
 | `compat` | Number, text, date and random rules that match the original | standard library |
-| `domain` | Parameters, presets, state, daily inputs, snapshots, errors | `compat` |
+| `data` | The published contracts as JSON files | standard library |
+| `domain` | Parameters, presets, state, daily inputs, snapshots, checks, errors | `compat`, `data` |
 | `engine` | One function per mechanism, the daily step, runs, state checks | `domain`, `compat` |
 | `relationships` | Expression language, evaluation, inversion, composition, fitting | `domain`, `compat` |
 | `research` | Scenarios, experiments, signals, forecasts, paper accounts | all above |
 | `operations` | Schemas, registry, `execute_operation` | all above |
-| `receipts` | Content digests and deterministic receipts | `domain`, `compat` |
+| `receipts` | Content digests and deterministic receipts | `engine`, `domain`, `compat` |
 | `adapters` | Command line, HTTP, MCP | `operations`, `receipts` |
 
 Clocks, files, sockets and logging exist only in `adapters`.
@@ -37,6 +38,8 @@ result.receipt  # requested flows, transfers, forced exits, clipping
 ## One policy for bad values
 
 - A missing value is an error or a declared default. It is never read as zero.
+- A restored state must be possible as a whole, not only field by field. See [state and inputs](../semantics/state-and-inputs.md).
+- One rule checks scenario parameters, for direct callers and for operations.
 - NaN and infinity are refused at every entry. If a calculation produces one, it fails with a structured error.
 - Booleans and text are never read as numbers.
 - Results are not rounded. Only the original's own rounding (whole BTC for three sampled nuisance inputs) is kept.

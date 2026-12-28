@@ -53,7 +53,7 @@ These are choices, not errors. A user of the Lab must know them.
 | M-4 | Forced exits use the unconstrained flow, while the price uses the constrained flow. | Liquidations can occur in a market that hardly moves. |
 | M-5 | Long and short additions both raise matched open interest by half their size. | A one-sided "new long" still creates matched exposure. |
 | M-6 | The liquidity setting does not apply to the first day's starting depth. | Depth drifts on day 1 when `liquidity` is not 100. |
-| M-7 | Price has a floor of $500, depth stays in 20 to 15,000, a daily log return in ±0.25. | Extreme runs end on a bound. |
+| M-7 | Price has a floor of $500 and no ceiling, depth stays in 20 to 15,000, a daily log return in ±0.25. | Extreme runs end on a bound. |
 | M-8 | Five owner groups, their starting coins, and the constants 1200, 250000, 0.15, 0.85, 0.45 are in the code. | None is calibrated. None may be carried into a world as a fact. |
 | M-9 | Scope and time agreement are checked for three identities only. | Other relationships accept mixed scopes without a warning. |
 | M-10 | Inversion samples a grid. | A pair of roots inside one cell, or a root that only touches zero, can be missed. The result says so. |
