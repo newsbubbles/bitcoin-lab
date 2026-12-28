@@ -26,7 +26,8 @@ Ready for review. The original stays the reference until its owner accepts this 
 4. [`docs/architecture/architecture.md`](docs/architecture/architecture.md): layers and the seams for an outside world.
 5. [`docs/semantics/state-and-inputs.md`](docs/semantics/state-and-inputs.md): what each number means, its limits and the refusals.
 6. [`docs/reviews/`](docs/reviews/): answers to reviews.
-7. `src/bitcoin_lab/engine/step.py`: the only place where a new market state is made.
+7. [`docs/architecture/embody-world-proposal.md`](docs/architecture/embody-world-proposal.md): the planned Embody world. A proposal, not built.
+8. `src/bitcoin_lab/engine/step.py`: the only place where a new market state is made.
 
 ## Run it
 
