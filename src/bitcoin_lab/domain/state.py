@@ -26,6 +26,8 @@ def _fail(field: str, message: str, code: str = "INVALID_STATE") -> LabError:
 
 def finite(value: object, field: str, minimum: float = -math.inf, maximum: float = math.inf) -> float:
     """Read a number strictly: no booleans, no text, no NaN, no infinity."""
+    if type(value) is float and minimum <= value <= maximum and value - value == 0:
+        return value
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise _fail(field, "Expected a number")
     try:
@@ -110,9 +112,9 @@ class MarketState:
         finite(self.price_usd, "state.price_usd", 1e-9)
         finite(self.realized_cap_usd, "state.realized_cap_usd", 0)
         finite(self.supply_btc, "state.supply_btc", 0, MAX_SUPPLY_BTC + ROUNDING_BTC)
-        for group, amount in self.holdings_btc._asdict().items():
+        for group, amount in zip(Cohorts._fields, self.holdings_btc, strict=True):
             finite(amount, f"state.holdings_btc.{group}", -ROUNDING_BTC)
-        for group, amount in self.cost_basis_usd._asdict().items():
+        for group, amount in zip(Cohorts._fields, self.cost_basis_usd, strict=True):
             finite(amount, f"state.cost_basis_usd.{group}")
         finite(self.exchange_btc, "state.exchange_btc", 0, self.supply_btc + ROUNDING_BTC)
         finite(self.depth_usd_m, "state.depth_usd_m", 1e-9)
@@ -153,11 +155,16 @@ class DayInputs:
 
     def __post_init__(self) -> None:
         _integer(self.day, "inputs.day", 1)
-        for spec in fields(self)[1:]:
-            minimum = 0 if spec.name in ("issuance_btc", "rotation_btc") else -math.inf
-            object.__setattr__(
-                self, spec.name, finite(getattr(self, spec.name), f"inputs.{spec.name}", minimum)
-            )
+        for name, minimum in _DAY_AMOUNTS:
+            given = getattr(self, name)
+            amount = finite(given, f"inputs.{name}", minimum)
+            if amount is not given:
+                object.__setattr__(self, name, amount)
+
+
+_DAY_AMOUNTS = tuple(
+    (f.name, 0.0 if f.name in ("issuance_btc", "rotation_btc") else -math.inf) for f in fields(DayInputs)[1:]
+)
 
 
 @dataclass(frozen=True, slots=True)

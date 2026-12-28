@@ -7,7 +7,7 @@
 | Daily trajectories, all presets × 4 seeds × 60 days, full rows | 36 | Exact | `parity/test_trajectory_parity.py` |
 | Daily trajectories: presets × 9 seeds × 180 days, every parameter at both bounds, 300 random configurations, 6 stress cases | 495, a hash per day | Exact | same |
 | Operations: normal, boundary and refused inputs | 254 | Exact, except cases named in declared differences | `parity/test_operation_parity.py` |
-| Operation list, model description, relationship list | 3 | Exact | `parity/test_contract_parity.py` |
+| Operation list, model description, relationship list | 3 | Exact | `parity/test_operation_parity.py` |
 | HTTP and MCP requests | 25 | Exact except receipt time | `parity/test_http_parity.py` |
 | `exp`, `log`, squares | about 7,000 | Same bits | `parity/test_compat_parity.py` |
 | `pow` | 4,210 | Same bits; D-2 elsewhere | same |

@@ -19,7 +19,7 @@ PRICE_FLOOR_USD = 500.0
 
 
 def clamp(value: float, low: float, high: float) -> float:
-    return min(high, max(low, value))
+    return low if value <= low else high if value >= high else value
 
 
 class Transfer(NamedTuple):

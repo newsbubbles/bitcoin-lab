@@ -13,7 +13,7 @@ Work in progress. The original stays the reference until its owner accepts this 
 | Audit of the original, with golden fixtures from commit `c4fe337` | Ready for review |
 | Number, text, date and random rules (`compat`) | Matches every frozen case |
 | Daily engine, snapshots and forks (`domain`, `engine`) | Matches all 531 frozen trajectories |
-| Relationships and the 18 operations | In progress |
+| Relationships and the 18 operations | Matches all 254 frozen calls and the 3 published contracts, character for character |
 | Command line, HTTP and MCP | Not started. The `bitcoin-lab` command does not work yet. |
 | Property tests, CI, parity report | Not started |
 
