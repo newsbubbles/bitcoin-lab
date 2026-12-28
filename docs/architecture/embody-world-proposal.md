@@ -6,7 +6,7 @@ The world is a paper simulation in its own repository. It has no market connecti
 
 Embody facts below were read from its code and documents at commit `b7cc9a7`.
 
-Revision 3. Revision 2 came after the [research review](https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-28-research-response-world-proposal-ed8bae9.md) and [our reply](../reviews/2026-12-28-response-world.md). The first version said that branches C and D end with the same owners. That was wrong, and it is corrected below. Revision 3 puts the partial view of each body at the centre, and gives the scored researcher a place of its own and a mind that runs on body-harness.
+Revision 4. Revision 2 came after the [research review](https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-28-research-response-world-proposal-ed8bae9.md) and [our reply](../reviews/2026-12-28-response-world.md). The first version said that branches C and D end with the same owners. That was wrong, and it is corrected below. Revision 3 gave the scored researcher a place of its own and a mind that runs on body-harness. Revision 4 starts from what each body can perceive: its own view, the little it can see of others, and locality.
 
 ## Recommendation in short
 
@@ -14,7 +14,7 @@ Revision 3. Revision 2 came after the [research review](https://github.com/newsb
 2. The oracle keeps **no state**. The world sends the snapshot and the day's inputs; the oracle sends back the next snapshot and the receipt.
 3. The Lab owns price, depth, futures totals and the five cohort totals. The world owns named accounts, cash, permissions, orders and settlement.
 4. One world day is one Lab day, and the day has a fixed order.
-5. Hidden state is not a layer that we add. Every body in the world sees only from where it stands, so each actor has its own partial view, and acts on it.
+5. Hidden state is not a layer that we add. Every body in the world sees only from where it stands, so each actor has its own partial view, and acts on it. It sees only the outside of others, and nothing reaches it faster than the world can carry it.
 6. For a scored test, a researcher who must not see the truth sits in a **second world**, the reading room. The truth is never in that world, so there is nothing in it to hide.
 7. The researcher's mind runs on [body-harness](https://github.com/newsbubbles/body-harness), which already does most of what a mind in a seat needs. We build only the experiment runner.
 
@@ -71,14 +71,14 @@ A cut can also be caused by flows that no actor sent. The report then gives the 
 | Step | What happens | Owner |
 |---|---|---|
 | 1. Publish | Announcements dated today become visible to the actors allowed to see them | World |
-| 2. Observe | Each actor reads yesterday's close and what it can see. Nobody sees today's other orders | World |
+| 2. Observe | Each actor reads what has reached it, with the last close that it knows. An order made today is known only where it was made | World |
 | 3. Decide | Actors submit orders. The rule and the evidence used are recorded | World |
 | 4. Check | An order is accepted or refused with a reason: permission, cash, coins, settlement date, approval | World |
 | 5. Reduce | Accepted orders become one set of day inputs, summed in order of account id | World |
 | 6. Clear | `clear_day` runs one Lab step | Lab |
 | 7. Verify | The world checks the day number, the request, the digests and the checks above | World |
 | 8. Settle | Fills, fees and transfers post. Later settlements are dated | World |
-| 9. Close | Price and public totals become visible. This is the only thing actors see tomorrow | World |
+| 9. Close | The price is posted on the board in the square. From there it reaches each other place by that place's own channel and delay | World |
 
 Arrival order inside a day has no effect, so two outside agents cannot win by being faster. If the oracle does not answer, the day stays open and nothing settles.
 
@@ -136,9 +136,40 @@ Embody keeps three things apart: what is true, what each body witnessed, and wha
 - **News travels.** It reaches a body when someone tells it or when it goes and looks. It can arrive late, incomplete or wrong. The world records who learned what, from whom and when.
 - **The time of knowing comes from the world.** For a body, the `available_at` of a fact is the moment the fact reached that body. The world records it. We do not have to declare it by hand.
 
-This gives a question that the first version of this proposal did not have: **what could each actor have known?** The same day has a different answer for the custodian, the trader and a visitor in the square. For each view, the scorer can say which branches it separates and which it does not. In C2 and D the prices and totals are equal, but the custodian saw a transfer in one and not in the other. So the pair is not identifiable from the square, and is identifiable from the custodian's office.
+This gives a question that the first version of this proposal did not have: **what could each actor have known?** The same day has a different answer for the custodian, the trader and a visitor in the square. For each view, the scorer can say which branches it separates and which it does not. In C2 and D the prices and totals are equal, but D needs the custodian to confirm a transfer and C2 does not. So the pair is not identifiable from the square, and is identifiable from the custodian's office.
 
-A researcher can therefore work in two ways:
+### What one body can see of another
+
+Being in the same room is not enough to know someone. A body sees the outside of another: who it is, what it does here, what it says, and what it shows. It does not see the reasons.
+
+| Of another actor | Visible to others |
+|---|---|
+| Name, role, presence in the room | Yes, in the same room |
+| An order | That an order was handed over. The amount and the limit stay with the two sides |
+| Cash, coins, cost basis, pledges, reserved amounts | No. Only what the actor states, and a statement can be wrong |
+| Its rule, its goals, the evidence behind a decision | No |
+| Whom it deals with, and what it thinks of them | No |
+| A cohort's total, the target depth, the realized cap | Not visible to any body. These are values of the model. Someone in the world can publish an estimate, with its error |
+
+Embody already hides a body's memory, goals and private relations from others. **But any other value on a body or a thing is visible unless the world marks it secret, and the details of a deed are heard in the room unless the verb keeps them back.** For this world the safe rule is the opposite. Each kind of thing has a short written list of what it shows, everything else is marked secret, and a test fails when a new value is on neither list.
+
+### Locality
+
+In a physical world, a thing acts only on what is near it, and news needs time to travel. Locality is a filter on top of the first two, and it applies to deeds as well as to knowledge:
+
+- **A deed needs reach.** An order is handed over at the desk. An approval is given where the approver is. In Embody a body can act on what is in its own place, on what it holds, and on the way to the next place.
+- **A distant deed needs a channel.** A telephone line, a messenger or a posted notice is a thing in the world. It has two ends, a delay, a list of who can hear it, and it can fail. Without a channel there is no effect at a distance.
+- **News has an edge.** An event can change a decision only after it could have reached the one who decides. So for each decision the world can list every event that could have influenced it. All other events are excluded by the structure of the world, not by a promise.
+
+The last point is also a tool for research. If a price moved before any news of an event could reach a trader, then that trader did not cause the move because of the event.
+
+**What the Lab cannot do here.** The Lab has one market, with one price and one depth, and it is the same everywhere. In version 1, locality therefore applies to knowledge, orders, approvals and transfers. It does not apply to the price. Two places with two prices, and a trader who carries coins between them, need new mechanics and the owner's approval. The Lab's one-day step also sets the smallest delay that can change a trade: news that arrives after the orders of a day are closed acts on the next day.
+
+The places are an institutional map in version 1. Embody can also give places true positions in metres, with sight, sound and walls. A physical version could then use real distances, with the same rules.
+
+### Two ways to work as a researcher
+
+A researcher can work in two ways:
 
 | Way | The researcher is | What it can see | Use |
 |---|---|---|---|
@@ -279,13 +310,15 @@ Fuzzing found the last four problems in this Lab, so the world has it from its f
 | A whole run | Many days of mixed orders, late gates and failed checks | Coins and cash are conserved. No account is below zero. A replay gives the same digests |
 | The oracle | Late, repeated, wrong-day, cut and changed answers | The day settles once or not at all |
 | Each view | Two worlds that differ only in a deed that a body did not witness | That body's view and history do not show what the deed was |
+| Views of others | Two worlds that differ only in one actor's secret values | Every other actor's view is the same until that actor does or says something |
+| Locality | One event is added or removed | Every decision that the event could not have reached yet is the same |
 | The mask | Two worlds that differ only in hidden values | Every byte the researcher receives is the same, unless the mask allows the difference |
 
-The last row is the most useful one, because it looks for leaks that nobody thought of. Each push uses a new seed, the log prints it, and each failure is reduced to a small case and kept as a test.
+The last four rows are the most useful ones, because they look for leaks that nobody thought of. Each push uses a new seed, the log prints it, and each failure is reduced to a small case and kept as a test.
 
 ## Order of work
 
-1. New repository with the opening book, the actor and verb contracts, the observation record, and the checks as tests.
+1. New repository with the opening book, the actor and verb contracts, the list of what each kind of thing shows to others, the map of places and channels, the observation record, and the checks as tests.
 2. The oracle adapter, tested with wrong days, repeated answers, late answers and changed digests.
 3. One day from start to finish with one buyer: reservation, clearing, fills, cash and settlement. Then the four verbs, then the seven actors.
 4. The branches, matched nulls and replay.
@@ -305,4 +338,4 @@ The reviewer agrees with the first four. The fifth is the reviewer's own request
 | Is one day the right step for the first world? | Yes, with ordered stages inside the day. The Lab has no shorter step |
 | Are the seven actors the right first cast? | Yes, with a passive bank account. Futures and lending come later |
 | Is the blind test part of version 1? | Yes. Without it the world only shows its own assumptions |
-| Is the world a place with people in it, or a plain institutional setting? | A place, but a small one: five rooms and the seven actors. Who is in which room decides who knows what, so the places are part of the mechanics. The style and the story are the owner's choice |
+| Is the world a place with people in it, or a plain institutional setting? | A place, but a small one: five rooms and the seven actors. Who is in which room decides who knows what, and news needs a channel and time, so the places are part of the mechanics. The style and the story are the owner's choice |

@@ -10,7 +10,7 @@ The review is in the original's repository, in `feedback/2026-12-28-research-res
 
 Update, same day, from the owner: the researcher's side can use [body-harness](https://github.com/newsbubbles/body-harness), which already runs minds in Embody seats. The plan is now a second, small Embody world for the researcher, which holds only the released observations. What this file calls the harness is now called the experiment runner. See "The blind test" in the proposal.
 
-The owner also pointed out that hidden state is already everywhere in the world, because each entity perceives from its own position. The proposal now starts from that. Actors decide from their own view, `available_at` is the moment a fact reached a body, and one more question can be scored: what could each actor have known?
+The owner also pointed out that hidden state is already everywhere in the world, because each entity perceives from its own position. The proposal now starts from that. Actors decide from their own view, `available_at` is the moment a fact reached a body, and one more question can be scored: what could each actor have known? Two more filters follow from the same point. A body sees only the outside of another body, never its balances or reasons. And nothing acts at a distance without a channel and a delay. The Lab still has one price everywhere, so in version 1 locality applies to knowledge, orders, approvals and transfers, not to the price.
 
 We tested this at Embody commit `b7cc9a7`, in a world in memory, with the clearing house and its keeper in a hidden room.
 
