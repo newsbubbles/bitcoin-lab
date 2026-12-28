@@ -10,6 +10,7 @@ from types import MappingProxyType
 from typing import Any, NoReturn
 
 from bitcoin_lab import data
+from bitcoin_lab.compat.arithmetic import as_double
 from bitcoin_lab.compat.text import display, normalize, utf16_length, utf16_prefix
 from bitcoin_lab.domain.errors import LabError
 
@@ -48,9 +49,12 @@ def as_object(value: Any, field: str) -> Mapping[str, Any]:
 
 
 def as_finite(value: Any, field: str) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
         refuse(field, "Expected a finite number")
-    return float(value)
+    number = as_double(value)
+    if not math.isfinite(number):
+        refuse(field, "Expected a finite number")
+    return number
 
 
 def as_name(value: Any, field: str) -> str:

@@ -40,6 +40,8 @@ Every finding marked "shown" was demonstrated by running the original. "Read" me
 | B-8 | The fingerprint is 32 bits and reads half of each emoji. | Shown: "😀" and "😁" both give `26c73dde`. | It detects accidents. It does not prove a forecast was unchanged. |
 | B-9 | The endpoint list in `describe_model` omits the six relationship routes. | Read. | Agents may not find them. |
 | B-10 | A parameter's `step` is published but not enforced. | Shown by frozen case `045_off_step_value`. | Documentation only. |
+| B-11 | A relationship benchmark can say `evaluated_not_promoted` when an error metric could not be calculated. | Shown: a prediction of 1e200 against 0 gives `rmse: null`. A prediction of 1e308 against -1e308 gives `mae`, `rmse` and `bias` all null. Found by review `4c2c01a-fuzz`, F2. | A null metric looks like a finished evaluation. |
+| B-12 | A fit reports a data error as a grid error. | Shown: a row with the unit `WRONG` gives "No valid candidate in grid" on `parameter_grid`. Found by the same review, F4. | An agent corrects the wrong thing. |
 
 ## Model assumptions that can surprise
 
@@ -57,6 +59,7 @@ These are choices, not errors. A user of the Lab must know them.
 | M-8 | Five owner groups, their starting coins, and the constants 1200, 250000, 0.15, 0.85, 0.45 are in the code. | None is calibrated. None may be carried into a world as a fact. |
 | M-9 | Scope and time agreement are checked for three identities only. | Other relationships accept mixed scopes without a warning. |
 | M-10 | Inversion samples a grid. | A pair of roots inside one cell, or a root that only touches zero, can be missed. The result says so. |
+| M-11 | A relationship benchmark checks each row's date against the training cutoff. It does not check the dates or scopes of the values inside the row. | Shown: an input dated a year after its target gives a skill of 1.0 with no warning. Found by review `4c2c01a-fuzz`, F3. Related to M-9 and E-2. |
 
 ## Numbers
 

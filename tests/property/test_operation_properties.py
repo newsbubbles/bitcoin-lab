@@ -108,6 +108,29 @@ def test_small_changes_to_working_calls(name: str) -> None:
         check_answer(name, arguments)
 
 
+def number_places(value: Any) -> list[tuple[Any, Any]]:
+    """Every object or list that holds a number, with the key it is under."""
+    if not isinstance(value, (dict, list)):
+        return []
+    items = list(value.items() if isinstance(value, dict) else enumerate(value))
+    here = [(value, k) for k, v in items if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    return here + [place for _, v in items for place in number_places(v)]
+
+
+@pytest.mark.parametrize("name", LIGHT)
+def test_an_integer_too_large_for_a_double(name: str) -> None:
+    """In every place that holds a number, in the shortest working calls. Python alone can send these."""
+    working = [c.get("args", {}) for c in ANSWERED if c["operation"] == name]
+    for original in sorted(working, key=lambda a: len(json.dumps(a)))[:4]:
+        for place in range(len(number_places(original))):
+            for huge in (10**400, -(10**400)):
+                arguments = copy.deepcopy(original)
+                holder, key = number_places(arguments)[place]
+                holder[key] = huge
+                check_answer(name, arguments)
+    check_answer(name, {"extra": 10**400})
+
+
 @given(
     st.text(max_size=60) | json_values.map(dumps), st.sampled_from(["/mcp", "/api/v1/run", "/api/v1/sweep"])
 )

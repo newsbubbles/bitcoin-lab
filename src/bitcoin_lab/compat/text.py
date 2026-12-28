@@ -8,6 +8,8 @@ import re
 from collections.abc import Iterable, Mapping
 from typing import Any
 
+from bitcoin_lab.compat.arithmetic import as_double
+
 _SURROGATE = re.compile("[\ud800-\udfff]")
 _ARRAY_INDEX = re.compile(r"0|[1-9][0-9]{0,9}")
 _MAX_INDEX = 2**32 - 2
@@ -50,7 +52,7 @@ def _scalar(value: object) -> str | None:
     if isinstance(value, str):
         return quote(value)
     if isinstance(value, (int, float)):
-        return number_text(value) if math.isfinite(value) else "null"
+        return number_text(value) if math.isfinite(as_double(value)) else "null"
     return None
 
 
@@ -145,10 +147,7 @@ def normalize(value: Any) -> Any:
     if value is None or isinstance(value, (bool, str, float)):
         return value
     if isinstance(value, int):
-        try:
-            return float(value)
-        except OverflowError:
-            return math.copysign(math.inf, value)
+        return as_double(value)
     if isinstance(value, Mapping):
         if not all(isinstance(k, str) for k in value):
             raise TypeError("JSON object keys must be strings")
@@ -163,7 +162,7 @@ def to_wire(value: Any) -> Any:
     if value is None or isinstance(value, (bool, str)):
         return value
     if isinstance(value, (int, float)):
-        if not math.isfinite(value):
+        if not math.isfinite(as_double(value)):
             return None
         return int(value) if value == int(value) and abs(value) < 1e21 else value
     if isinstance(value, Mapping):

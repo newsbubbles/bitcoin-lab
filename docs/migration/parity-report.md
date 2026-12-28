@@ -28,7 +28,7 @@ An independent reviewer compared 64 further random trajectories (3,256 rows) at 
 
 ## Open limitations
 
-- Fixes for B-1 to B-10 and extensions E-2 to E-8 wait for the owner's decision.
+- Fixes for B-1 to B-12 and extensions E-2 to E-8 wait for the owner's decision.
 - The price has a floor and no ceiling. Years of constant buying end in a refused step.
 - There is no cash. A caller must check that a buyer can pay.
 - Neighbouring seeds are nearly the same seed (B-4). They are not independent samples.

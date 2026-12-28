@@ -3,6 +3,8 @@
 If one of these fails, the port's results changed. That needs the owner's approval, not a new test.
 """
 
+from typing import Any
+
 import pytest
 
 from bitcoin_lab.compat.rng import DrawStream
@@ -46,6 +48,64 @@ def test_b4_nearby_seeds_start_almost_alike() -> None:
 
 def test_b8_the_legacy_fingerprint_reads_half_of_an_emoji() -> None:
     assert legacy_fingerprint("😀") == legacy_fingerprint("😁") == "26c73dde"
+
+
+def identity(low: float, high: float) -> dict[str, Any]:
+    number = {"unit": "u", "description": "x", "min": low, "max": high}
+    return {
+        "id": "same",
+        "version": "1",
+        "kind": "hypothesis",
+        "description": "y is x",
+        "inputs": {"x": number},
+        "output": {**number, "name": "y"},
+        "expression": {"var": "x"},
+    }
+
+
+def benchmark(limit: float, value: float, target: float, **labels: str) -> dict[str, Any]:
+    row = {
+        "id": "held",
+        "as_of": "2025-02-01",
+        "values": {"x": {"unit": "u", "value": value, **labels}},
+        "target": {"unit": "u", "value": target},
+        "baseline": {"unit": "u", "value": 0},
+    }
+    split = {"training_end": "2025-01-01", "training_ids": ["train"]}
+    arguments = {"relationship": identity(-limit, limit), "rows": [row], "baseline": {"kind": "row"}, **split}
+    return execute_operation("benchmark_relationship", arguments)
+
+
+def test_b11_a_benchmark_can_finish_with_metrics_it_could_not_calculate() -> None:
+    far, opposite = benchmark(1e308, 1e200, 0), benchmark(1e308, 1e308, -1e308)
+    assert far["status"] == opposite["status"] == "evaluated_not_promoted"
+    assert (far["model"]["mae"], far["model"]["rmse"]) == (1e200, None)
+    assert [opposite["model"][m] for m in ("mae", "rmse", "bias")] == [None, None, None]
+
+
+def test_b12_a_fit_reports_a_wrong_unit_as_a_grid_error() -> None:
+    slope = {"unit": "ratio", "description": "k", "min": 0, "max": 10}
+    line = {"op": "mul", "args": [{"var": "x"}, {"var": "k"}]}
+    row = {
+        "id": "a",
+        "as_of": "2025-01-01",
+        "values": {"x": {"unit": "WRONG", "value": 5}},
+        "target": {"unit": "u", "value": 5},
+    }
+    arguments = {
+        "relationship": {**identity(0, 100), "parameters": {"k": slope}, "expression": line},
+        "training_rows": [row],
+        "parameter_grid": {"k": [1, 2]},
+    }
+    with pytest.raises(LabError, match="No valid candidate in grid") as caught:
+        execute_operation("fit_relationship", arguments)
+    assert caught.value.field == "parameter_grid"
+
+
+def test_m11_a_benchmark_accepts_an_input_dated_after_its_target() -> None:
+    result = benchmark(100, 42, 42, as_of="2026-02-01", scope="future")
+    assert result["model"]["mae"] == 0
+    assert result["mae_skill"] == 1
 
 
 def test_d3_prototype_names_are_refused() -> None:

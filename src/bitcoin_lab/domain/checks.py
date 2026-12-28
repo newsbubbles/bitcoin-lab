@@ -6,6 +6,7 @@ import math
 from collections.abc import Collection, Mapping
 from typing import Any
 
+from bitcoin_lab.compat.arithmetic import as_double
 from bitcoin_lab.domain.errors import LabError
 
 MAX_INTEGER = 2**53
@@ -28,10 +29,7 @@ def finite(
         return value
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise failure(field, "Expected a number", code)
-    try:
-        number = float(value)
-    except OverflowError:
-        number = math.inf
+    number = as_double(value)
     if not math.isfinite(number):
         raise failure(field, "Expected a finite number", code)
     if not minimum <= number <= maximum:
