@@ -8,6 +8,8 @@ The review is in the original's repository, in `feedback/2026-12-28-research-res
 
 **Not well enough by itself. Use an external harness, and give the researcher no seat in the world.**
 
+Update, same day, from the owner: the researcher's side can use [body-harness](https://github.com/newsbubbles/body-harness), which already runs minds in Embody seats. The plan is now a second, small Embody world for the researcher, which holds only the released observations. What this file calls the harness is now called the experiment runner. See "The blind test" in the proposal.
+
 We tested this at Embody commit `b7cc9a7`, in a world in memory, with the clearing house and its keeper in a hidden room.
 
 | Seat | Result |

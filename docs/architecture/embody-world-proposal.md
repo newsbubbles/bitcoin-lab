@@ -6,7 +6,7 @@ The world is a paper simulation in its own repository. It has no market connecti
 
 Embody facts below were read from its code and documents at commit `b7cc9a7`.
 
-Revision 2, after the [research review](https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-28-research-response-world-proposal-ed8bae9.md) and [our reply](../reviews/2026-12-28-response-world.md). The first version said that branches C and D end with the same owners. That was wrong, and it is corrected below.
+Revision 3. Revision 2 came after the [research review](https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-28-research-response-world-proposal-ed8bae9.md) and [our reply](../reviews/2026-12-28-response-world.md). The first version said that branches C and D end with the same owners. That was wrong, and it is corrected below. Revision 3 gives the researcher a place of its own and a mind that runs on body-harness.
 
 ## Recommendation in short
 
@@ -14,7 +14,8 @@ Revision 2, after the [research review](https://github.com/newsbubbles/bitcoin-s
 2. The oracle keeps **no state**. The world sends the snapshot and the day's inputs; the oracle sends back the next snapshot and the receipt.
 3. The Lab owns price, depth, futures totals and the five cohort totals. The world owns named accounts, cash, permissions, orders and settlement.
 4. One world day is one Lab day, and the day has a fixed order.
-5. A researcher who must not see the truth works **outside** the world, through a harness that gives out only allowed observations.
+5. A researcher who must not see the truth sits in a **second world**, the reading room. The truth is never in that world, so there is nothing in it to hide.
+6. The researcher's mind runs on [body-harness](https://github.com/newsbubbles/body-harness), which already does most of what a mind in a seat needs. We build only the experiment runner.
 
 ## Why an oracle
 
@@ -185,21 +186,48 @@ The purpose is to find hidden state from visible evidence, so at least one resea
 | Researcher | The public view, and the extra observations that the experiment's mask allows |
 | Owner and scorer | Everything |
 
-**A role in the world is not enough.** We tested Embody at `b7cc9a7`, with the clearing house and its keeper in a hidden room. A player seat could not read the secret value through any of the calls we tried. But it could tell that hidden events had happened, although it could not see what they were. The observer role reads everything. So the researcher gets no seat at all. A separate program, the harness, holds the world, the oracle, the snapshots, the receipts and the log. It gives the researcher only observation records.
+**A role in the world is not enough.** We tested Embody at `b7cc9a7`, with the clearing house and its keeper in a hidden room. A player seat could not read the secret value through any of the calls we tried. But it could tell that hidden events had happened, although it could not see what they were. The observer role reads everything. So the researcher gets no seat in the economic world.
+
+**Three parts, and two of them exist.**
+
+| Part | What it does | Built from |
+|---|---|---|
+| Economic world and experiment runner | Holds the world, the oracle, the snapshots, the receipts, the log and the mask. Makes the commitment and the score | New, in the world's repository |
+| Reading room | A small second Embody world with one desk. `request` asks for an observation, `submit` freezes an answer | Embody as it is. The runner answers `request` as an oracle, so each request and answer is in the log |
+| Researcher | A mind in one seat of the reading room | body-harness as it is, with settings |
+
+body-harness was read at commit `c9c5792`. It gives us these parts, so we do not write them again:
+
+| Need | In body-harness |
+|---|---|
+| Join a seat, wait at no cost, survive a restart of the server | The seat, its watch and its door to the world |
+| Any model, a spending limit, cost for each call | Providers, `cap`, usage records |
+| A full record of what the researcher asked, saw and decided | `ledger.jsonl` and `calls.jsonl` |
+| Search over its own earlier requests | `past` |
+| The same evidence given to several models | `bh calibrate` |
+| A check of a stated range against what really happened | The idea and the formula of its surprise score. The runner keeps its own score, because a researcher must not mark its own work |
+
+Three settings matter for a blind test:
+
+- each test gets a new `BH_HOME`, because the `craft` notes are shared by all seats of one home and could carry an answer from an earlier test
+- the seat runs under an account that cannot read the runner's files or the sealed truth
+- `imagine` stays off in the first test. It is made for bodies with a few numbers and cannot run the Lab, so it would add effort and no evidence
+
+The actors of the economic world follow written rules in version 1 and need no mind. When a later version gives one of them a mind, it sits in its seat through body-harness too.
 
 **Hiding the records is also not enough.** The Lab is public and repeats exactly. If the other settings are known, two closes rounded to whole dollars identify each of its 999 seeds. The researcher could then run the hidden branch again. So for a blind test:
 
 - the Lab's own noise is set to 0, and the random flow is an input made from a 256-bit secret key. This needs no change to the Lab. The limit of 999 seeds comes from an input control of the original, and its generator has only 2^32 positions, so a wider range alone is not enough
 - the opening book and the settings are drawn from declared ranges, and the values stay sealed
 - digests of requests, snapshots and receipts are sealed too, because a digest confirms a correct guess
-- the researcher has no access to the harness's files or its process
+- the researcher has no access to the runner's files or its process
 
 **Order of a blind test.**
 
-1. The harness publishes a commitment: a SHA-256 of the sealed truth and a random secret value.
+1. The runner publishes a commitment: a SHA-256 of the sealed truth and a random secret value.
 2. The researcher asks for observations. Each request is recorded.
 3. The researcher sends an answer, which is frozen: a value, a range, or "not identifiable", with the alternatives it considered.
-4. The harness opens the truth, and anyone can check it against the commitment.
+4. The runner opens the truth, and anyone can check it against the commitment.
 5. The score covers coverage and width of ranges, signs, wrong claims of certainty and correct claims of "not identifiable". A simple baseline gets the same test.
 
 The first blind test is which of A, C, C2 and D happened, under two masks: one without and one with the realized cap. If the realized cap is rounded to more than the difference, the correct answer for C2 and D stays "not identifiable".
@@ -240,7 +268,8 @@ The last row is the most useful one, because it looks for leaks that nobody thou
 2. The oracle adapter, tested with wrong days, repeated answers, late answers and changed digests.
 3. One day from start to finish with one buyer: reservation, clearing, fills, cash and settlement. Then the four verbs, then the seven actors.
 4. The branches, matched nulls and replay.
-5. The harness and the first blind test, then a short guide for agents that connect.
+5. The runner's mask, commitment and score, tested with a scripted researcher that needs no model.
+6. The reading room with one body-harness seat, and the first blind test. Then a short guide for agents that connect.
 
 Step 1 pins a commit of this Lab. The original Lab and its deployment are not touched.
 
