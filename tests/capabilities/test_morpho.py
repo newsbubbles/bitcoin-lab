@@ -104,6 +104,8 @@ class Chain:
         other = self.t["borrow_assets"] if side == "supply" else after
         if held < 0 or after < 0 or other > (after if side == "supply" else self.t["supply_assets"]):
             return
+        if kind == "borrow" and not self.held[account]["collateral"]:
+            return
         self.t[f"{side}_assets"] = after
         self.t[f"{side}_shares"] += sign * shares
         self.held[account][f"{side}_shares"] = held
@@ -112,7 +114,8 @@ class Chain:
     def collateral(self, account: str, amount: int) -> None:
         if amount < 0:
             self.accrue()
-        if self.held[account]["collateral"] + amount < 0:
+        left = self.held[account]["collateral"] + amount
+        if left < 0 or (left == 0 and self.held[account]["borrow_shares"]):
             return
         self.held[account]["collateral"] += amount
         self.note("supply_collateral" if amount > 0 else "withdraw_collateral", account, assets=abs(amount))
@@ -232,6 +235,8 @@ def chains(draw: st.DrawFn) -> Chain:
             chain.liquidate(who, draw(st.integers(0, 10)), draw(amounts))
         else:
             in_shares = draw(st.booleans())
+            if kind == "borrow" and not chain.held[who]["collateral"]:
+                chain.collateral(who, draw(amounts))
             # A repayment or withdrawal of everything is where the rounding is closest to the edge.
             side = "supply" if kind in {"supply", "withdraw"} else "borrow"
             whole = chain.held[who][f"{side}_shares"]
@@ -364,6 +369,38 @@ def test_a_missing_event_is_refused(kind: str) -> None:
 )
 def test_replay_refusals(path: str, value: Any, code: str) -> None:
     assert refused("morpho_replay", change(SMALL, path, value)).code == code
+
+
+def until(place: int) -> Json:
+    """The small history, cut off after one event. It has no end state to compare with."""
+    events = SMALL["events"][: place + 1]
+    cut_off = {k: v for k, v in SMALL.items() if k != "terminal"}
+    return {**cut_off, "events": events, "history": {**SMALL["history"], "to_block": events[-1]["block"]}}
+
+
+def test_no_bad_debt_while_the_account_has_collateral() -> None:
+    """The contract writes debt off only when nothing is left to seize. The reviewer found this gap."""
+    place = spot("liquidate")
+    call = until(place)
+    assert int(answer("morpho_replay", call)["output"]["bad_debt"]) > 0
+    less = change(call, f"events.{place}.seized", str(int(call["events"][place]["seized"]) - 1))
+    error = refused("morpho_replay", less)
+    assert (error.code, error.field) == ("INCONSISTENT", f"$.events[{place}]")
+    assert error.details["collateral_left"] == "1"
+    # Without the account, nobody can know how much it had.
+    rows = [r for r in less["anchor"]["positions"] if r["account"] != call["events"][place]["account"]]
+    assert int(answer("morpho_replay", change(less, "anchor.positions", rows))["output"]["bad_debt"]) > 0
+
+
+def test_no_debt_without_collateral() -> None:
+    debt = next(i for i, r in enumerate(SMALL["anchor"]["positions"]) if int(r["borrow_shares"]))
+    for part in ("anchor", "terminal"):
+        error = refused("morpho_replay", change(SMALL, f"{part}.positions.{debt}.collateral", "0"))
+        assert (error.code, error.field) == ("INCONSISTENT", f"$.{part}.positions[{debt}]")
+    # The first loan of an account whose new collateral was left out.
+    place = spot("supply_collateral")
+    assert SMALL["events"][place + 2]["kind"] == "borrow"
+    assert refused("morpho_replay", without(SMALL, place)).field == f"$.events[{place + 1}]"
 
 
 def test_positions_need_their_accounts_and_the_fee_recipient() -> None:

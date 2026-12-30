@@ -110,7 +110,30 @@ def _state(state: Mapping[str, Any], spacing: int, path: str) -> tuple[Pool, Tic
                 "The ticks below the price do not add up to the active liquidity",
                 "A tick is missing, or the ticks and the liquidity are from different blocks.",
             )
-    return pool, TickMap.of(low, high, state["ticks"])
+    above = sum(t["net"] for t in state["ticks"] if t["tick"] > pool.tick)
+    if high == MAX_TICK and pool.tick >= low - 1 and pool.liquidity + above != 0:
+        wrong(
+            "liquidity",
+            "The ticks above the price do not end the active liquidity",
+            "A tick is missing, or the ticks and the liquidity are from different blocks.",
+        )
+    ticks = TickMap.of(low, high, state["ticks"])
+    _possible(pool, ticks, f"{path}.liquidity")
+    return pool, ticks
+
+
+def _possible(pool: Pool, ticks: TickMap, path: str) -> None:
+    """Refuse a state that would reach negative or too much liquidity at a listed tick."""
+    tick = ticks.misfit(pool.tick, pool.liquidity)
+    if tick is not None:
+        refuse(
+            "INCONSISTENT",
+            path,
+            "The active liquidity does not fit the positions at a listed tick",
+            "Read the active liquidity and all ticks of the known part at the same block. In a history, an "
+            "event before this place can be missing.",
+            {"tick": tick, "active_liquidity": str(pool.liquidity)},
+        )
 
 
 # Replay
@@ -202,10 +225,12 @@ def _position(pool: Pool, ticks: TickMap, event: Mapping[str, Any], spacing: int
         refuse(
             "INCONSISTENT",
             f"{path}.liquidity",
-            "More liquidity is removed than there was",
-            "An earlier mint is missing, or the anchor is wrong.",
+            "More liquidity is added than a pool can hold" if adds else "More is removed than there was",
+            "An earlier event is missing, or the anchor is wrong.",
         )
-    return Pool(pool.price, pool.tick, after)
+    moved = Pool(pool.price, pool.tick, after)
+    _possible(moved, ticks, f"{path}.liquidity")
+    return moved
 
 
 def _attempts(
@@ -235,6 +260,7 @@ def _swap(
         )
     low, high = price_at(ticks.low), price_at(ticks.high)
     if not (low <= pool.price <= high and low <= after.price <= high):
+        _possible(after, ticks, f"{path}.liquidity")
         return after, "event_only", 0
     for way, found in _attempts(pool, ticks, terms, down=down, trade=(paid, received, after.price)):
         if found.inside and (found.after, found.paid, found.received) == (after, paid, received):
@@ -638,6 +664,7 @@ def _quote(values: dict[str, Any]) -> Finding:
 CAPABILITIES: tuple[Capability, ...] = (
     capability(
         "pool_replay",
+        version=2,
         validation="exact_protocol",
         about="Price, tick, active liquidity and ticks of one pool after a complete list of events. "
         "Every event is recalculated and must fit exactly.",
@@ -658,6 +685,7 @@ CAPABILITIES: tuple[Capability, ...] = (
     ),
     capability(
         "pool_quote",
+        version=2,
         validation="exact_protocol",
         about="What one swap would pay and get in one pool, if it came first after a known block.",
         never="Not a price impact for the whole market, and not a promise that the trade can be made.",

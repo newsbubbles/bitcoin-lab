@@ -1,5 +1,6 @@
 """Boundaries and made-up histories of the pools. Made-up data proves the arithmetic, not the accuracy."""
 
+import itertools
 from fractions import Fraction
 from typing import Any
 
@@ -422,6 +423,70 @@ def test_the_two_ways_to_quote_agree(market: Market, parts: int, direction: str)
         assert int(back["amount_out"]) == got
         again = answer("pool_quote", quote(market, int(back["amount_in"]), direction=direction))["output"]
         assert int(again["amount_out"]) >= got
+
+
+LOCAL = {"block": 100, "price": str(Q96), "tick": 0, "ticks_from": -60, "ticks_to": 120}
+MOST = 2**128 - 1
+
+
+@pytest.mark.parametrize(
+    ("tick", "gross", "net", "liquidity", "possible"),
+    [
+        (60, 200, -200, 100, False),  # The reviewer's case: the liquidity above the tick would be -100.
+        (60, 200, -200, 200, True),
+        (-60, 200, 200, 100, False),  # The same, downwards.
+        (-60, 200, 200, 200, True),
+        (60, 300, -100, 100, False),  # 200 end here, although the sum above the tick would be zero.
+        (60, 300, -100, 200, True),
+        (60, 2, 2, MOST - 1, False),  # More than 128 bits.
+        (60, 2, 2, MOST - 2, True),
+        (-60, 2, -2, MOST - 1, False),
+        (-60, 2, -2, MOST - 2, True),
+    ],
+)
+def test_the_active_liquidity_must_fit_the_listed_ticks(
+    tick: int, gross: int, net: int, liquidity: int, possible: bool
+) -> None:
+    """A part of the ticks is enough to see it, and the trade need not get there."""
+    rows = [{"tick": tick, "gross": str(gross), "net": str(net)}]
+    state = {**LOCAL, "liquidity": str(liquidity), "ticks": rows}
+    history = {"from_block": 101, "to_block": 101, "complete_because": "nothing happened"}
+    scope = {**POOL, "fee": 3000, "tick_spacing": 60}
+    replay = ("pool_replay", {**scope, "anchor": state, "history": history, "events": []}, "$.anchor")
+    calls = [replay]
+    for direction, exact in itertools.product(("token0_in", "token1_in"), ("in", "out")):
+        trade = {"direction": direction, "exact": exact, "amount": "1"}
+        calls.append(("pool_quote", {**scope, "state": state, **trade}, "$.state"))
+    for name, call, place in calls:
+        if possible:
+            try:
+                answer(name, call)
+            except LabError as error:  # The trade may leave the known part.
+                assert error.code == "UNIDENTIFIED"
+        else:
+            error = refused(name, call)
+            assert (error.code, error.field) == ("INCONSISTENT", f"{place}.liquidity")
+            assert (error.details["tick"], error.details["active_liquidity"]) == (tick, str(liquidity))
+
+
+@settings(deadline=None, max_examples=100)
+@given(markets(), st.integers(0, 40), st.integers(0, 40))
+def test_a_true_part_of_the_ticks_is_never_called_impossible(market: Market, below: int, above: int) -> None:
+    state, spacing = market.state(100), market.terms[1]
+    near = market.pool.tick // spacing * spacing
+    low, high = max(MIN_TICK, near - below * spacing), min(MAX_TICK, near + (above + 1) * spacing)
+    ticks = [t for t in state["ticks"] if low <= int(t["tick"]) <= high]
+    part = {**state, "ticks_from": low, "ticks_to": high, "ticks": ticks}
+    try:
+        answer("pool_quote", quote(market, 1, state=part))
+    except LabError as error:  # The trade may leave the known part.
+        assert error.code == "UNIDENTIFIED"
+    # With nothing active, nothing can end above the price or start below it at the nearest listed tick.
+    over = next((t for t in ticks if int(t["tick"]) > market.pool.tick), None)
+    if over is not None and int(over["gross"]) != int(over["net"]):
+        assert (
+            refused("pool_quote", quote(market, 1, state={**part, "liquidity": "0"})).code == "INCONSISTENT"
+        )
 
 
 def test_quote_refusals() -> None:

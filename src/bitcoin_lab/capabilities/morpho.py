@@ -230,7 +230,20 @@ class _Ledger:
                     f"The account does not have this much ({name})",
                     "An earlier event is missing, or the position is from another block.",
                 )
+        _backed(held, path)
         return held
+
+
+def _backed(held: Mapping[str, int], path: str) -> None:
+    """At any price, the contract lends nothing without collateral, and a liquidation leaves no such debt."""
+    if held["borrow_shares"] and not held["collateral"]:
+        refuse(
+            "INCONSISTENT",
+            path,
+            "The account would have debt and no collateral, which the contract does not allow",
+            "A change of collateral, a repayment or a bad debt is missing, or the position is from another "
+            "block.",
+        )
 
 
 def _missing(path: str, message: str, details: Mapping[str, Any] | None = None) -> None:
@@ -341,8 +354,12 @@ def _liquidation(book: _Ledger, event: Mapping[str, Any], path: str) -> None:
     held = book.position(
         event["account"], path, collateral=-event["seized"], borrow_shares=-shares - lost_shares
     )
-    if held is not None and held["collateral"] == 0 and held["borrow_shares"] != 0:
-        _missing(path, "The account has no collateral left, so the contract would write off its whole debt")
+    if held is not None and held["collateral"] and (lost or lost_shares):
+        _missing(
+            path,
+            "The account still has collateral, so the contract would not write off its debt",
+            {"collateral_left": str(held["collateral"])},
+        )
 
 
 def _apply(book: _Ledger, event: Mapping[str, Any], path: str) -> None:
@@ -414,6 +431,7 @@ def _positions(state: Mapping[str, Any], market: Market, path: str) -> dict[str,
         if one["account"] in found:
             refuse("DUPLICATE", f"{path}.positions[{i}]", "This account appears twice", "Give it once.")
         found[one["account"]] = {k: v for k, v in one.items() if k != "account"}
+        _backed(one, f"{path}.positions[{i}]")
     for name, whole in (("supply_shares", market.supply_shares), ("borrow_shares", market.borrow_shares)):
         if sum(one[name] for one in found.values()) > whole:
             refuse(
@@ -803,6 +821,7 @@ def _rate_at_target(values: dict[str, Any]) -> Finding:
 CAPABILITIES: tuple[Capability, ...] = (
     capability(
         "morpho_replay",
+        version=2,
         validation="exact_protocol",
         about="The ledger of one Morpho market after a list of events, from a known state. Every rate, "
         "interest, share and bad debt is calculated again and compared with its event.",

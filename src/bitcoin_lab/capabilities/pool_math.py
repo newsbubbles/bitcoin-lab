@@ -165,6 +165,24 @@ class TickMap:
             self._sorted.pop(bisect_left(self._sorted, tick))
         return True
 
+    def misfit(self, tick: int, liquidity: int) -> int | None:
+        """The nearest tick whose positions cannot be, if this much liquidity is active at ``tick``.
+
+        Every position that starts at a tick is active just above it, and every one that ends there is active
+        just below it. So the active liquidity must cover them. Nothing can be said from outside the part.
+        """
+        if not self.low - 1 <= tick <= self.high:
+            return None
+        here = bisect_right(self._sorted, tick)
+        for path, down in ((reversed(self._sorted[:here]), True), (self._sorted[here:], False)):
+            active = liquidity
+            for one in path:
+                net = -self.net[one] if down else self.net[one]
+                if active < (self.gross[one] - net) // 2 or active + net > MAX_LIQUIDITY:
+                    return one
+                active += net
+        return None
+
     def next(self, tick: int, spacing: int, *, down: bool) -> int:
         """The next tick with liquidity, or the edge of the group if there is none before it."""
         slot = tick // spacing

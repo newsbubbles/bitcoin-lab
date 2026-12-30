@@ -292,6 +292,7 @@ assert int(found["low"]) <= 6 * 10**18 <= int(found["high"])
 - A `price` is the square root of token1 per token0, times 2**96, as the contract stores it. Amounts and liquidity are raw whole numbers. The decimals of the tokens play no part.
 - The replay needs every swap, mint and burn between the two blocks. Each one is recalculated, and one that does not fit is refused.
 - **A missing swap shows. A missing mint or burn often does not.** In a check on real events, 27 of 60 were not seen, because the price never came to their ticks. Say in `complete_because` how you know that the list is complete.
+- Just above a listed tick, the active liquidity must cover every position that starts there. Just below it, it must cover every one that ends there. A state that breaks this is refused as `INCONSISTENT`, even if the trade would not reach the tick.
 - `ticks_from` and `ticks_to` say where every tick is known. A swap that leaves this part is taken from its event and counted as `event_only`. A quote that leaves it is refused.
 - A hidden liquidity is a range that allows for every rounding of the contract. If `crossed_ticks` is left out, the answer exists only for a move between two neighbouring ticks.
 - With several segments, a range can be very wide. It holds the true value, but its middle is not an estimate.
@@ -359,6 +360,7 @@ assert after["output"]["interest"] == "26276481"
 - Only the one deployment on Ethereum in the example is supported. Another chain or interest rate contract is refused, because its arithmetic was not checked.
 - The replay needs every event of the market. Each rate, interest, share and bad debt is recalculated. If you leave out `rate_at_target`, the rates come from the events and are not recalculated.
 - **A missing change of collateral shows only in a followed account.** Give `positions` at the start and at the end to see it.
+- An account in `positions` with debt and no collateral is refused, and so is bad debt while the account still has collateral. The contract allows neither, at any price. For accounts that are not followed, this is not checked.
 - The hidden rate is a range that holds every value that fits. Each accrual changes it, so the windows must follow each other without a gap. `cutoff_time` keeps later facts out of a test.
 - Interest that is too small to show the rate is refused as `UNIDENTIFIED`.
 - **An accrual forward is exact only if nothing happens before it.** One accrual ahead, the range held the truth in all 921 tests. An hour ahead, lenders and borrowers change the market, and the answer is hardly better than the last rate.
