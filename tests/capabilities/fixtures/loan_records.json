@@ -16,6 +16,43 @@
   {"company": "KULR", "loan": "second drawdown", "from": "2026-03-27", "through": "2026-03-31", "principal": "5000000", "yearly_rate": "0.07", "interest": "4795", "words": "4,795", "step": "1", "page": "KULR/10-q-kulr-technology-group-inc-quarterly-earnings-report-1910a75b6b5a"},
   {"company": "Semler", "loan": "Coinbase loan", "from": "2025-09-25", "through": "2025-09-30", "principal": "20000000", "yearly_rate": "0.10", "interest": "33000", "words": "accrued interest of $ 33 for", "step": "1000", "page": "SMLR/10-q-semler-scientific-inc-quarterly-earnings-report-02b75f007c5f"}
  ],
+ "margin": {
+  "company": "Empery",
+  "loan": "Master Loan Agreement, as amended on 2026-02-10",
+  "terms": [
+   {"what": "restore, in percent of the debt", "value": "174", "words": "reduced to 174%", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-6d460afd85a9"},
+   {"what": "call", "value": "153", "words": "to 153%", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-6d460afd85a9"},
+   {"what": "release", "value": "217", "words": "to 217%", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-6d460afd85a9"},
+   {"what": "liquidation", "value": "143", "words": "to 143%", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-6d460afd85a9"},
+   {"what": "yearly rate", "value": "0.075", "words": "all outstanding loans to 7.5%", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-6d460afd85a9"}
+  ],
+  "coins_owned": {"at": "2026-06-30", "count": "2914", "words": "2,914 Bitcoin", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-7aacdd85b126"},
+  "moves": [
+   {"kind": "call", "on": "2026-06-03", "coins_before": "1353", "known_since": "2026-05-07", "before_words": "1,353 are restricted", "before_page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-6d460afd85a9", "coins_moved": "186", "words": "186 BTC", "principal": "55000000", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-7aacdd85b126"},
+   {"kind": "release", "on": "2026-08-25", "coins_before": "954", "known_since": "2026-08-06", "before_words": "954 BTC", "before_page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-7aacdd85b126", "coins_moved": "189", "words": "189 BTC", "principal": "35000000", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-6b6dc75a5953"}
+  ],
+  "interest": [
+   {"start": "2026-04-01", "end": "2026-07-01", "opening_principal": "45000000", "change": "draw", "amount": "10000000", "interest": "1036458", "words": "1,036,458", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-7aacdd85b126"},
+   {"start": "2026-07-01", "end": "2026-10-01", "opening_principal": "55000000", "change": "repay", "amount": "20000000", "interest": "733333", "words": "733,333", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-6b6dc75a5953"}
+  ],
+  "drawn_in_nine_months": "15000000",
+  "repaid_in_nine_months": "30000000",
+  "cash": {"start": "2025-12-31", "end": "2026-09-30", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-6b6dc75a5953", "opening": "9068856", "closing": "78157383", "restricted": "105000", "restricted_words": "Restricted cash 105,000", "promised_on_closing": "62100000", "promised_words": "62.1 million"},
+  "flows": [
+   {"kind": "operating_costs", "label": "operations", "amount": "25358102"},
+   {"kind": "other_out", "label": "EMHU LLC and CDP", "amount": "22900000"},
+   {"kind": "bitcoin_bought", "label": "digital assets", "amount": "2048839"},
+   {"kind": "other_out", "label": "equipment", "amount": "29330"},
+   {"kind": "bitcoin_sold", "label": "digital assets", "amount": "211543583"},
+   {"kind": "other_in", "label": "equipment", "amount": "47"},
+   {"kind": "other_in", "label": "certificate of deposit", "amount": "2092397"},
+   {"kind": "loan_repaid", "label": "term loan", "amount": "50000000"},
+   {"kind": "stock_sold", "label": "March 2026 offering", "amount": "24787679"},
+   {"kind": "other_in", "label": "pre-funded warrants", "amount": "44"},
+   {"kind": "shares_bought_back", "label": "common stock", "amount": "53970420"},
+   {"kind": "other_out", "label": "notes payable", "amount": "28532"}
+  ]
+ },
  "dividends": {
   "company": "Strive",
   "security": "SATA preferred stock",

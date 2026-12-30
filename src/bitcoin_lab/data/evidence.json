@@ -26,6 +26,16 @@
         "what": "The totals of the original research for all 12 US spot bitcoin funds",
         "sample": "12 funds, 2026-01-01 to 2026-09-30, from the 10-Q filings as the reviewer read them. The in-kind part of 9 is known",
         "result": "Reproduced: net capital +864,250,548 dollars, cash between -8,888,297,986 and -3,831,408,231. The cash leaves the funds even if every unknown part is in kind"
+      },
+      {
+        "what": "Calculated cash less the coins that the fund reports to have bought or sold",
+        "sample": "The 9 funds with a known in-kind part, 2026-01-01 to 2026-09-30",
+        "result": "0 in ARKB, BTCO, BTCW and MSBT. Apart by $131,000 in BITB, $184,127 in HODL, $5.7m in EZBC, $59.0m in FBTC and $136.1m in IBIT. We did not explain these"
+      },
+      {
+        "what": "How many in-kind parts must be known to say that cash left the 12 funds",
+        "sample": "All sets of up to three of the 9 funds",
+        "result": "No set of two is enough. Two sets of three are: FBTC and IBIT with ARKB or with BITB. Every range holds the one from all nine"
       }
     ],
     "sources": [
@@ -157,6 +167,11 @@
         "what": "Interest of one loan, against the amount that the company states for it",
         "sample": "KULR second drawdown, 2026-03-27 to 2026-03-31, and Semler's Coinbase loan, 2025-09-25 to 2025-09-30",
         "result": "Both agree within the rounding of the filing ($1 and $1,000) with actual/365 days and the last day counted. Actual/360 misses the KULR amount"
+      },
+      {
+        "what": "The unreported day of a draw and of a repayment, from the interest that the company states for the quarter",
+        "sample": "Empery Digital, second and third quarter of 2026",
+        "result": "One day count and one day fit in each quarter: actual/360, with 2026-04-04 and 2026-07-16. The debt after the first is the reported start of the second. This is a fit: no source gives the days"
       }
     ],
     "sources": [
@@ -168,8 +183,9 @@
       }
     ],
     "limits": [
-      "Two loans over five and six days, one rate each and no repayment. Repayments, rate changes and interest added to principal are checked only on made-up cases.",
-      "The filings do not name the day count. We found actual/365 because it fits, so for that choice this is a fit and not a test.",
+      "The two loans with agreed interest ran five and six days, with one rate each and no repayment. Rate changes and interest added to principal are checked only on made-up cases.",
+      "For Empery we took one draw and one repayment in each quarter. If there were several, the day found is only an average.",
+      "The filings do not name the day count. We found actual/365 for KULR and Semler and actual/360 for Empery because they fit, so for that choice this is a fit and not a test.",
       "KULR's repayments in 2025 have no exact dates in the filings, so that loan is not in the check."
     ]
   },
@@ -195,6 +211,16 @@
         "what": "Unpaid interest from loan_balance, added to the debt",
         "sample": "Semler, 2025-09-30",
         "result": "LTV 55.75% instead of 55.66%. Conditional: the day count and that the interest was unpaid are our reading. Nobody reported this LTV"
+      },
+      {
+        "what": "Coins moved in a margin call and in a release, from the levels, the debt and the coins that were public before",
+        "sample": "Empery Digital, 2026-06-03 and 2026-08-25",
+        "result": "185.7 and 189.0 coins, reported 186 and 189. With the closing price of the day instead of the contract level: 141.4 and 178.5"
+      },
+      {
+        "what": "First hour in which the price reached the calculated levels",
+        "sample": "The same two moves",
+        "result": "The call: 2026-06-04 01:00 UTC, which is the reported day, June 3, in New York. The release: August 24 in New York, one day before the reported day"
       }
     ],
     "sources": [
@@ -209,12 +235,18 @@
         "url": "https://api.exchange.coinbase.com/products/BTC-USD/candles",
         "retrieved": "2026-12-30",
         "fixture": "tests/capabilities/fixtures/loan_checks.json"
+      },
+      {
+        "publisher": "Coinbase Exchange, hourly candles of BTC-USD",
+        "url": "https://api.exchange.coinbase.com/products/BTC-USD/candles",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/loan_checks.json"
       }
     ],
     "limits": [
       "The debt in the check is principal only. Unpaid interest is not in the filings for each date.",
       "Reported fair value is itself coins times a market price, and it can come from the same Coinbase price that we use. So the check tests which coins count and the clock. It is not an independent test of the price, and it does not test what a sale would bring.",
-      "Levels, notice and top-ups are not checked: no company reported a margin call with its amount.",
+      "Only one margin call and one release, of one company, are checked. Its filing gives no notice time, so when a top-up is due is not checked on real records.",
       "Part of Hut 8's pledged coins also secures call options."
     ]
   },
@@ -425,6 +457,11 @@
         "what": "Interest about one hour ahead, although the market changes in between. The rate at target was estimated from the 24 accruals before",
         "sample": "cbBTC/USDC for 10,000 blocks and WBTC/USDC and FXRP/RLUSD for 20,000 blocks from block 26,700,001, a start block that was chosen before any event was read. 118 hours that do not overlap",
         "result": "Mean errors of 5.6%, 3.8% and 1.9%. The simple rival had 5.7%, 4.9% and 1.7%. The answer held the truth in only the 10 hours in which nothing happened"
+      },
+      {
+        "what": "A ledger that calculates its own interest to the end. It learned the rate at target from the first six accruals and then got only what users did, and when",
+        "sample": "The three busy markets: 482, 320 and 119 accruals in a row",
+        "result": "All totals and the rate at target at the end equal what a second node reports, to the last unit. The rival that keeps the last rate has -41.2%, -39.8% and -2.5% of the interest wrong. A rate at target that is wrong by one part in a million was refused (tried on FXRP)"
       }
     ],
     "sources": [
@@ -443,6 +480,7 @@
     ],
     "limits": [
       "The answer is a condition, not a forecast: it holds if nothing changes the market before the next accrual. In busy markets something does within minutes. An hour ahead it is hardly better than the last rate.",
+      "The ledger that calculates its own interest was given the size and time of all that users did. It shows that the arithmetic closes, not that later interest can be forecast.",
       "In the check the time of the next accrual was known. In real use it is not.",
       "No real market here charged a fee, and none that we looked at did. The arithmetic of fees is tested on made-up markets only.",
       "One chain, one version of the contract and one interest rate contract. Nothing is known about others."
