@@ -41,8 +41,16 @@ _PRODUCT = Group(
             None,
             ranged=True,
         ),
+        "reported_cash_basis": Choice(
+            "What the reported number counts. Required with reported_cash_net. capital_route: cash side of "
+            "the creations and redemptions of the window. settled_share_cash: share cash that was paid in "
+            "the window. investment_execution: cash paid for and received from coins.",
+            ("capital_route", "settled_share_cash", "investment_execution", "unknown"),
+        ),
     },
-    frozenset({"receivable_change", "payable_change", "cash_fees", "reported_cash_net"}),
+    frozenset(
+        {"receivable_change", "payable_change", "cash_fees", "reported_cash_net", "reported_cash_basis"}
+    ),
 )
 _FIELDS: Mapping[str, Field] = {
     "currency": Text("Currency code of every amount.", r"[A-Z]{3,5}"),
@@ -76,6 +84,30 @@ def _cash_part(side: Mapping[str, Range | None], path: str) -> Range:
     return Range(max(Fraction(0), gross.low - in_kind.high), gross.high - in_kind.low)
 
 
+def _compare(product: Mapping[str, Any], cash: Range, settled: Range | None, path: str) -> dict[str, Any]:
+    """The reported number beside the calculated one that counts the same thing, if there is one."""
+    reported, basis = product["reported_cash_net"], product["reported_cash_basis"]
+    if (reported is None) != (basis is None):
+        refuse(
+            "INVALID_INPUT",
+            f"{path}.reported_cash_{'net' if reported is None else 'basis'}",
+            "A reported number and what it counts belong together",
+            "Give reported_cash_net and reported_cash_basis, or neither.",
+        )
+    result = {"reported_cash_net": reported, "reported_cash_basis": basis}
+    if reported is None:
+        return {**result, "same_basis": None, "reported_less_calculated": None, "reported_is_possible": None}
+    same = {"capital_route": cash, "settled_share_cash": settled}.get(basis)
+    return {
+        **result,
+        "same_basis": same is not None,
+        "reported_less_calculated": reported - (cash if same is None else same),
+        "reported_is_possible": None
+        if same is None
+        else reported.low <= same.high and reported.high >= same.low,
+    }
+
+
 def _one(product: Mapping[str, Any], path: str) -> tuple[dict[str, Any], list[str]]:
     came, left = product["creations"], product["redemptions"]
     cash_in, cash_out = _cash_part(came, f"{path}.creations"), _cash_part(left, f"{path}.redemptions")
@@ -98,8 +130,12 @@ def _one(product: Mapping[str, Any], path: str) -> tuple[dict[str, Any], list[st
         open_points.append(
             f"{name}: the gross totals are shares times net asset value, not reported amounts."
         )
-    reported = product["reported_cash_net"]
-    basis = cash if settled is None else settled
+    compared = _compare(product, cash, settled, path)
+    if compared["same_basis"] is False:
+        open_points.append(
+            f"{name}: the reported cash counts something else than the calculated cash, so the difference "
+            "between them is not an error of either one."
+        )
     result = {
         "issuer": product["issuer"],
         "product": product["product"],
@@ -110,11 +146,7 @@ def _one(product: Mapping[str, Any], path: str) -> tuple[dict[str, Any], list[st
         "cash_net": cash,
         "cash_net_settled": settled,
         "known_in_kind": {"creations": came["in_kind"], "redemptions": left["in_kind"]},
-        "reported_cash_net": reported,
-        "reported_less_calculated": None if reported is None else reported - basis,
-        "reported_is_possible": None
-        if reported is None
-        else reported.low <= basis.high and reported.high >= basis.low,
+        **compared,
     }
     return result, open_points
 
@@ -187,5 +219,6 @@ CAPABILITIES: tuple[Capability, ...] = (
         never="It is not the size, time or party of a coin purchase, and not an input for the daily engine.",
         fields=_FIELDS,
         work=_route,
+        version=2,
     ),
 )

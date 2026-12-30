@@ -16,12 +16,12 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Any, NoReturn, Protocol
 
-from bitcoin_lab.capabilities.numbers import Range, exactly, text
+from bitcoin_lab.capabilities.numbers import MAX_PLACES, Range, exactly, text
 from bitcoin_lab.domain.errors import LabError
 
 MAX_DIGITS = 78
 """A 256-bit integer has at most 78 decimal digits."""
-_DECIMAL = re.compile(r"-?(0|[1-9][0-9]{0,77})(\.[0-9]{1,36})?")
+_DECIMAL = re.compile(rf"-?(0|[1-9][0-9]{{0,77}})(\.[0-9]{{1,{MAX_PLACES}}})?")
 _WHOLE = re.compile(r"-?(0|[1-9][0-9]{0,77})")
 _DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _MOMENT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
@@ -44,14 +44,14 @@ class Field(Protocol):
 
 
 def _fraction(value: Any, path: str) -> Fraction:
-    expected = 'a decimal number as text, such as "864.251", with at most 36 decimal places'
+    expected = f'a decimal number as text, such as "864.251", with at most {MAX_PLACES} decimal places'
     if isinstance(value, str) and _DECIMAL.fullmatch(value):
         return Fraction(value)
     if isinstance(value, int) and not isinstance(value, bool) and abs(value) < 10**MAX_DIGITS:
         return Fraction(value)
     if isinstance(value, Decimal) and value.is_finite():
         exponent = value.as_tuple().exponent
-        if isinstance(exponent, int) and exponent >= -36 and value.adjusted() < MAX_DIGITS:
+        if isinstance(exponent, int) and exponent >= -MAX_PLACES and value.adjusted() < MAX_DIGITS:
             return Fraction(value)
     if isinstance(value, float):
         invalid(path, "A float has already lost digits", expected)

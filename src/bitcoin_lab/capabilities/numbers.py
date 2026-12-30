@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
+from math import ceil, floor
 from typing import Any
 
 PLACES = 18
-"""Decimal places kept when a quotient has no short decimal form."""
-_SCALE = 10**PLACES
+"""Decimal places, and also significant digits, that a quotient without an end keeps at least."""
+MAX_PLACES = 120
+"""A decimal number with an end is written in full up to this many places, and read up to this many."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,37 +61,58 @@ def total(parts: Iterable[Range]) -> Range:
     return result
 
 
-def _scaled_text(scaled: int) -> str:
-    whole, part = divmod(abs(scaled), _SCALE)
-    digits = f"{part:0{PLACES}d}".rstrip("0")
+def _end(value: Fraction) -> int | None:
+    """Decimal places of a number that has an end within ``MAX_PLACES``, else None."""
+    twos = (value.denominator & -value.denominator).bit_length() - 1
+    rest, fives = value.denominator >> twos, 0
+    while rest % 5 == 0:
+        rest, fives = rest // 5, fives + 1
+    places = max(twos, fives)
+    return places if rest == 1 and places <= MAX_PLACES else None
+
+
+def _enough(value: Fraction) -> int:
+    """Places that keep 18 decimal places and 18 significant digits, so nothing above zero becomes zero."""
+    size = abs(value)
+    zeros = 0
+    if size and size < 1:
+        zeros = max(0, len(str(size.denominator // size.numerator)) - 1)
+    return PLACES + zeros
+
+
+def _written(value: Fraction, rounding: Callable[[Fraction], int]) -> str:
+    places = _end(value)
+    if places is None:
+        places = _enough(value)
+    scaled = rounding(value * 10**places)
+    whole, part = divmod(abs(scaled), 10**places)
+    digits = f"{part:0{places}d}".rstrip("0") if places else ""
     return ("-" if scaled < 0 else "") + str(whole) + (f".{digits}" if digits else "")
 
 
 def text(value: Fraction | int) -> str:
-    """Decimal text, exact when it fits in 18 places, else rounded half to even."""
-    return _scaled_text(round(Fraction(value) * _SCALE))
+    """Decimal text. It is exact if the number has an end within 120 places, else rounded half to even."""
+    return _written(Fraction(value), round)
 
 
-def _floor_text(value: Fraction) -> str:
-    return _scaled_text((value * _SCALE).__floor__())
+def wire(value: Any, rounded: list[str] | None = None, path: str = "$") -> Any:
+    """Plain JSON. Numbers become text. The ends of a range are rounded outward, never inward.
 
-
-def _ceil_text(value: Fraction) -> str:
-    return _scaled_text((value * _SCALE).__ceil__())
-
-
-def wire(value: Any) -> Any:
-    """Plain JSON. Numbers become text. The ends of a range are rounded outward, never inward."""
+    The path of each single number that had to be rounded goes into ``rounded``.
+    """
     if value is None or isinstance(value, (bool, str)):
         return value
     if isinstance(value, Range):
-        if value.known:
-            return text(value.low)
-        return {"low": _floor_text(value.low), "high": _ceil_text(value.high)}
+        if not value.known:
+            return {"low": _written(value.low, floor), "high": _written(value.high, ceil)}
+        value = value.low
     if isinstance(value, (int, Fraction)):
-        return text(value)
+        number = Fraction(value)
+        if rounded is not None and _end(number) is None:
+            rounded.append(path)
+        return text(number)
     if isinstance(value, Mapping):
-        return {k: wire(v) for k, v in value.items()}
+        return {k: wire(v, rounded, f"{path}.{k}") for k, v in value.items()}
     if isinstance(value, (list, tuple)):
-        return [wire(v) for v in value]
+        return [wire(v, rounded, f"{path}[{i}]") for i, v in enumerate(value)]
     raise TypeError(f"{type(value).__name__} has no exact JSON form")

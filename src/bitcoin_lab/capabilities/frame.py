@@ -10,15 +10,16 @@ from decimal import Decimal
 from typing import Any
 
 from bitcoin_lab import __version__, data
-from bitcoin_lab.capabilities.fields import Field, Group, Moment, Text, refuse
-from bitcoin_lab.capabilities.numbers import PLACES, wire
+from bitcoin_lab.capabilities.fields import Field, Group, Moment, Text, invalid, refuse
+from bitcoin_lab.capabilities.numbers import MAX_PLACES, PLACES, wire
 from bitcoin_lab.domain.errors import LabError
 
 FORMAT = "bitcoin-lab/capability/1"
 CLASSES = ("exact_protocol", "exact_accounting", "conditional_bounds", "empirical_estimator")
 ROUNDING = (
-    f"Sums, differences and products are exact. Other numbers are rounded to {PLACES} decimal places. "
-    "The ends of a range are rounded outward."
+    f"A number that ends within {MAX_PLACES} decimal places is written in full. The numbers named in rounded "
+    f"do not end there. They are rounded to {PLACES} decimal places or {PLACES} significant digits, "
+    "whichever is finer. The ends of a range are rounded outward."
 )
 COMMON: Mapping[str, Field] = {
     "source": Text("Where the numbers come from. It is recorded, not verified."),
@@ -72,21 +73,27 @@ def capability(
     return Capability(name, version, validation, about, never, group, work)
 
 
-def canonical(value: Any) -> Any:
+MAX_DEPTH = 40
+MAX_INTEGER_BITS = 1024
+
+
+def canonical(value: Any, path: str = "$", depth: int = 0) -> Any:
     """Numbers as text, so that 5 and "5" are the same input and no large integer loses digits."""
     if value is None or isinstance(value, (bool, str)):
         return value
+    if isinstance(value, int) and value.bit_length() > MAX_INTEGER_BITS:
+        invalid(path, "The integer is far too large", "a number with at most 78 digits before the point")
     if isinstance(value, Decimal):
         return format(value, "f") if value.is_finite() and abs(value.adjusted()) < 1000 else str(value)
     if isinstance(value, (int, float)):
         return repr(value)
+    if depth > MAX_DEPTH:
+        invalid(path, "The input is nested too deeply", f"at most {MAX_DEPTH} levels")
     if isinstance(value, Mapping) and all(isinstance(k, str) for k in value):
-        return {k: canonical(v) for k, v in value.items()}
+        return {k: canonical(v, f"{path}.{k}", depth + 1) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
-        return [canonical(v) for v in value]
-    return refuse(
-        "INVALID_INPUT", "$", f"{type(value).__name__} is not a JSON value", "Send plain JSON values only."
-    )
+        return [canonical(v, f"{path}[{i}]", depth + 1) for i, v in enumerate(value)]
+    return invalid(path, f"{type(value).__name__} is not a JSON value", "plain JSON values only")
 
 
 def digest(value: Any) -> str:
@@ -105,8 +112,9 @@ def evidence(name: str) -> Mapping[str, Any]:
 
 def run(chosen: Capability, arguments: Any) -> dict[str, Any]:
     """The answer with its receipt. The same input always gives the same answer and the same receipt."""
-    input_sha256 = digest(arguments)
+    input_sha256 = None
     try:
+        input_sha256 = digest(arguments)
         values = chosen.input.read(arguments, "$")
         if values["available_at"] < values["observed_at"]:
             refuse(
@@ -121,7 +129,9 @@ def run(chosen: Capability, arguments: Any) -> dict[str, Any]:
         error.details = {**error.details, **stamp}
         raise
     proof = evidence(chosen.name)
-    output = wire(finding.output)
+    rounded: list[str] = []
+    output = wire(finding.output, rounded, "$.output")
+    residual = wire(finding.residual, rounded, "$.residual")
     body: dict[str, Any] = {
         "format": FORMAT,
         "capability": chosen.name,
@@ -134,10 +144,11 @@ def run(chosen: Capability, arguments: Any) -> dict[str, Any]:
         "available_at": arguments["available_at"],
         "assumptions": list(finding.assumptions),
         "output": output,
-        "residual": wire(finding.residual),
+        "residual": residual,
         "coverage": wire(finding.coverage),
         "unresolved": list(finding.unresolved),
         "rounding": ROUNDING,
+        "rounded": rounded,
         "input_sha256": input_sha256,
         "output_sha256": digest(output),
         "evidence_sha256": digest(proof),

@@ -13,6 +13,7 @@ With `bitcoin-lab serve`: `GET /api/v1/capabilities`, `POST /api/v1/capabilities
 ## Rules for every call
 
 - **Numbers are exact.** Send decimal text (`"864.251"`) or JSON numbers. Python floats are refused, because they have already lost digits. Raw blockchain amounts are whole numbers, best sent as text.
+- **Digits are kept.** A number may have 78 digits before the point and 120 after it. An answer that ends within 120 places is written in full. An answer that does not end, such as a third, is rounded, and the list `rounded` names it. The ends of a range are rounded outward. A small amount never becomes `"0"`.
 - **Missing is never zero.** Each field must be present unless its schema makes it optional. Where a field accepts `null`, it means "not known", and the answer becomes a range or is refused.
 - **Where a field accepts a range**, send `{"low": "1", "high": "2"}`.
 - **Three common fields:** `source`, `observed_at` (when the facts were true) and `available_at` (when a reader could first know them). The source is recorded, not verified.
@@ -66,4 +67,6 @@ assert answer["output"]["cash_net"] == {"low": "-70", "high": "10"}
 ```
 
 - Cash on the settlement clock needs the change in receivable, the change in payable, and the fees. If one is absent, `cash_net_settled` is null and `unresolved` says so.
+- To compare with a reported number, send `reported_cash_net` together with `reported_cash_basis`: `capital_route`, `settled_share_cash`, `investment_execution` or `unknown`. `reported_is_possible` is true or false only if the calculation has a number that counts the same thing. If not, it is null, and the difference is shown but is not an error of either number.
+- Cash owed for coins that the fund bought is not cash owed for redeemed shares. The settlement fields take only the second kind.
 - The answer says nothing about which market the cash reached, on which day, or who traded.

@@ -4,18 +4,23 @@
     "checks": [
       {
         "what": "The separately reported financing cash flow lies in the range when nothing about the in-kind part is given",
-        "sample": "20 fund-periods of 7 US spot bitcoin funds, 2025-01-01 to 2026-09-30",
-        "result": "20 of 20. The ranges are wide: this shows that the bounds hold, not that they are sharp"
+        "sample": "20 fund-periods of 7 US spot bitcoin funds, 2025-01-01 to 2026-09-30. Some periods contain others, so they are not 20 independent samples",
+        "result": "20 of 20, but the ranges are wide: median width 3,749 million dollars, mean 9,666 million. None of the 20 says if cash came in or went out. The reported number is on the settlement clock, the range is not"
       },
       {
         "what": "Gross creations less creations in kind equal the separately reported cash creations",
         "sample": "IBIT, 4 periods",
-        "result": "Exact in 2 periods, 989 dollars apart in 1, and 28,437,344 dollars apart at 2026-09-30, where the fund owed 28,436,623 dollars for coins not yet settled"
+        "result": "Exact in 2 periods, 989 dollars apart in 1, and 28,437,344 dollars apart at 2026-09-30"
       },
       {
-        "what": "The settlement clock closes the gap to the reported cash flow",
+        "what": "The whole route with both in-kind sides known, against the financing cash flow",
+        "sample": "IBIT, 2026-01-01 to 2026-09-30",
+        "result": "Calculated -4,479,483,963 dollars, reported -4,507,921,307, on different clocks. The difference of -28,437,344 is not explained. At the end of the period the fund owed 28,436,623 for coins, which is another kind of debt"
+      },
+      {
+        "what": "The settlement clock against the financing cash flow",
         "sample": "EZBC, 2025-04-01 to 2025-12-31",
-        "result": "Exact after the 5,050,812 dollars that were not yet settled"
+        "result": "Residual -53 dollars. The filing explains it: a slippage adjustment that was still due when the redemption settled"
       }
     ],
     "sources": [
@@ -24,11 +29,19 @@
         "url": "https://data.sec.gov/api/xbrl/companyfacts/",
         "retrieved": "2026-12-30",
         "fixture": "tests/capabilities/fixtures/funds_sec_facts.json"
+      },
+      {
+        "publisher": "Two numbers from issuer filings that the facts service does not have: IBIT redemptions in kind and EZBC shares payable. The reviewer of this project read them in the filings; we did not open the filings",
+        "url": "https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-30-fund-capability-review-0d63d40.md",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/test_funds_filings.py"
       }
     ],
     "limits": [
-      "Only the numbers that issuers tag with standard names were read. In-kind redemptions were not among them.",
-      "The research total of +864.251 million dollars for 12 funds was not reproduced. This route gives +870.141 million, with cash flows in place of capital for BTCO and BTCW."
+      "2 of the checks have an informative route: IBIT with both in-kind sides, and EZBC, which deals in cash. The other ranges only show that the bounds hold.",
+      "Only one check compares on the same clock: EZBC.",
+      "The check is retrospective. The fixture has filing days, but the calls do not use them as the day when each fact was first known.",
+      "The research totals for 12 funds are not reproduced: neither net capital of +864.251 million dollars nor the cash range. Ten funds give +892.056 million. For BTCO and BTCW the facts service has only a cash flow, which is not capital."
     ]
   }
 }

@@ -54,14 +54,39 @@ def test_refusals() -> None:
 
 def test_the_settlement_clock_needs_all_its_parts() -> None:
     known = change(CALL, "products.0.redemptions.in_kind", "15")
-    parts = {"receivable_change": "4", "payable_change": "3", "cash_fees": "0.5", "reported_cash_net": "-55"}
+    parts = {
+        "receivable_change": "4",
+        "payable_change": "3",
+        "cash_fees": "0.5",
+        "reported_cash_net": "-55",
+        "reported_cash_basis": "settled_share_cash",
+    }
     settled = answer(NAME, {**known, "products": [{**known["products"][0], **parts}]})["output"]
     assert settled["cash_net_settled"] == "-55.5"
     assert settled["products"][0]["reported_less_calculated"] == "0.5"
+    assert settled["products"][0]["reported_is_possible"] is False
     del parts["cash_fees"]
     result = answer(NAME, {**known, "products": [{**known["products"][0], **parts}]})
     assert result["output"]["cash_net_settled"] is None
-    assert result["output"]["products"][0]["reported_is_possible"] is True
+    assert result["output"]["products"][0]["reported_is_possible"] is None
+
+
+def test_a_number_that_counts_something_else_is_not_a_contradiction() -> None:
+    known = change(CALL, "products.0.redemptions.in_kind", "15")["products"][0]
+    for basis, same, possible in (
+        ("capital_route", True, False),
+        ("settled_share_cash", False, None),
+        ("investment_execution", False, None),
+        ("unknown", False, None),
+    ):
+        product = {**known, "reported_cash_net": "-54", "reported_cash_basis": basis}
+        result = answer(NAME, {**CALL, "products": [product]})
+        row = result["output"]["products"][0]
+        assert (row["same_basis"], row["reported_is_possible"]) == (same, possible), basis
+        assert row["reported_less_calculated"] == "1"
+        assert any("counts something else" in u for u in result["unresolved"]) is not same
+    alone = refused(NAME, {**CALL, "products": [{**known, "reported_cash_net": "-54"}]})
+    assert (alone.code, alone.field) == ("INVALID_INPUT", "$.products[0].reported_cash_basis")
 
 
 money = st.decimals(0, 10**9, places=3, allow_nan=False)

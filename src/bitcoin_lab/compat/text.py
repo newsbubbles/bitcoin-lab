@@ -180,6 +180,14 @@ def loads(text: str) -> Any:
     return normalize(json.loads(text, parse_constant=_reject_constant, parse_int=float))
 
 
+def _whole_number(text: str) -> int | Decimal:
+    """Python does not turn thousands of digits into an integer. A decimal keeps them for the field check."""
+    return int(text) if len(text) <= 400 else Decimal(text)
+
+
 def loads_exact(text: str) -> Any:
     """Parse strict JSON without loss: integers stay integers and other numbers become ``Decimal``."""
-    return json.loads(text, parse_constant=_reject_constant, parse_float=Decimal)
+    try:
+        return json.loads(text, parse_constant=_reject_constant, parse_float=Decimal, parse_int=_whole_number)
+    except RecursionError as error:
+        raise ValueError("The JSON is nested too deeply") from error
