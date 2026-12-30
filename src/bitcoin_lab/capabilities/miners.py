@@ -123,13 +123,20 @@ def _hash_rate(rate: Mapping[str, Any], blocks: int, seconds: int, path: str) ->
     return exactly(blocks / share / EXA)
 
 
-def _network(network: Mapping[str, Any]) -> tuple[dict[str, Any], Range]:
+def _network(values: Mapping[str, Any]) -> tuple[dict[str, Any], Range]:
     """The parts of the network's reward, and BTC per average EH/s over the period."""
-    path = "$.network"
+    path, network = "$.network", values["network"]
     seconds = int((network["end"] - network["start"]).total_seconds())
     if seconds <= 0:
         refuse(
             "CLOCK_MISMATCH", f"{path}.end", "The period ends before it starts", "Give the period in order."
+        )
+    if values["observed_at"] < network["end"]:
+        refuse(
+            "CLOCK_MISMATCH",
+            "$.observed_at",
+            "The period had not ended yet",
+            "Observe the blocks and the output at or after the end of the period.",
         )
     first, last = network["first_height"], network["last_height"]
     if last < first:
@@ -180,7 +187,7 @@ _LUCK = {
 
 
 def _reward(values: dict[str, Any]) -> Finding:
-    parts, _ = _network(values["network"])
+    parts, _ = _network(values)
     return Finding(
         output=parts,
         scope=_scope(values),
@@ -219,7 +226,14 @@ def _equivalent(values: dict[str, Any]) -> Finding:
             "partners' shares and purchases first.",
         )
     _same_period(values)
-    parts, per_ehs = _network(values["network"])
+    parts, per_ehs = _network(values)
+    if per_ehs.low == 0:
+        refuse(
+            "UNIDENTIFIED",
+            "$.network.fees_btc",
+            "These blocks can have paid nothing, so output does not lead back to a hash rate",
+            "Give blocks with a subsidy, or fees that are surely above zero.",
+        )
     equivalent = values["mined_btc"].over(per_ehs)
     label, circular = values["reported"], None
     residual = relative = None
@@ -258,7 +272,7 @@ def _equivalent(values: dict[str, Any]) -> Finding:
 
 def _expected(values: dict[str, Any]) -> Finding:
     _same_period(values)
-    parts, per_ehs = _network(values["network"])
+    parts, per_ehs = _network(values)
     kept = exactly(1) - values["pool_fee_share"]
     expected = values["average_ehs"].times(per_ehs).times(kept)
     return Finding(
@@ -291,12 +305,15 @@ CAPABILITIES: tuple[Capability, ...] = (
         never="It is not a price, a profit, or a forecast of later periods.",
         fields=_NETWORK_FIELD,
         work=_reward,
+        version=2,
     ),
     capability(
         "miner_equivalent_hash",
         validation="empirical_estimator",
         about="The average hash rate that would have earned a miner's own output at the network's reward.",
-        never="It is not installed capacity, and not proof that a miner's report is right or wrong.",
+        never="It is a reward equivalent. It is not a measurement of machines, not installed capacity, and "
+        "not proof that a miner's report is right or wrong.",
+        version=2,
         fields={
             **_NETWORK_FIELD,
             **_MINER,
@@ -339,5 +356,6 @@ CAPABILITIES: tuple[Capability, ...] = (
             ),
         },
         work=_expected,
+        version=2,
     ),
 )

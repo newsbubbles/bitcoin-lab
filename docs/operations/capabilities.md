@@ -131,6 +131,8 @@ assert back["output"]["expected_btc"].startswith("621.48")
 
 - Only the output of the miner's own machines is accepted. Hosted output, pool payments and totals are refused.
 - A rounded number is a range: 620 is 619.5 to 620.5.
+- `equivalent_ehs` is the hash rate that would have earned these coins. It is not a measurement of machines.
+- The blocks must be observed at or after the end of the period. If they can have paid nothing, a hash rate does not follow and the call is refused.
 - Three ways to give the network's hash rate: `difficulty_time` (what a steady machine can expect), `difficulty_work` (work of the blocks that were found) and `reported_average` (a number that somebody published).
 - If the reported hash rate comes from production, the comparison is circular. The answer says so, or says that it is not known.
 - On 48 real miner-months the mean error is 0.47%. Read the limits in `evidence` first: the reports may use the same paid work.
@@ -195,7 +197,13 @@ cash = run_capability(
         "restricted_at_end": "5",
         "committed_at_end": None,
         "flows": [
-            {"kind": "stock_sold", "label": "at the market", "amount": "50", "settled_on": "2026-05-01"},
+            {
+                "kind": "stock_sold",
+                "label": "at the market",
+                "amount": "50",
+                "settled_on": "2026-05-01",
+                "fees": "taken_out",
+            },
             {"kind": "interest_paid", "label": "June", "amount": "3", "settled_on": None},
         ],
         **clocks,
@@ -207,8 +215,11 @@ assert cash["output"]["free_cash"] is None
 
 - Interest runs from `start` up to `end`, and `end` does not count itself. If a contract also counts the last day, give the day after it.
 - Coins that the company owns but did not pledge are never collateral.
-- Without a level from the real contract, no answer says that a top-up is due. A `what_if` level only shows the distance.
+- `top_up_is_due` is true only for a reached level with `basis` `contract`, `trigger` `margin_call`, `conditions_met` `yes` and a known `notice_hours`. The name of a level decides nothing. A reached liquidation level is not a top-up. A `what_if` level only shows the distance.
+- `effective_btc_to_restore` counts coins after the haircut. `btc_to_restore` is the number of real coins, and it is null until `top_up_haircut` says how the lender counts new coins.
 - A dividend moves cash on its payment day. If that day is not known, the answer is a range that starts at zero.
-- Restricted and promised cash is not free cash. If one of the two is not known, `free_cash` is null.
+- Restricted and promised cash is not free cash. If one of the two is not known, `free_cash` is null. If it is below zero, `free_cash_shortfall` has the amount.
+- A company cannot hold less than zero cash. If `opening_plus_flows` is or can be below zero, `closing_cash` is null and `financing_gap` has the amount.
+- Each `stock_sold` flow says where its sales fees are, so that they count once.
 - The residual of a cash bridge holds everything that the list of flows left out. It is not explained.
 - On nine reported positions of six companies the mean LTV error is 0.03 percentage points. To count all owned coins would miss by 35 points.

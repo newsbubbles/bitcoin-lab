@@ -36,9 +36,12 @@ CALL: dict[str, Any] = {
         {
             "name": "back to 75%",
             "basis": "what_if",
+            "trigger": "unknown",
+            "conditions_met": "unknown",
             "ltv": "0.75",
             "restore_to_ltv": "0.75",
             "notice_hours": None,
+            "top_up_haircut": None,
         }
     ],
     **CLOCKS,
@@ -53,7 +56,13 @@ CASH: dict[str, Any] = {
     "restricted_at_end": "5",
     "committed_at_end": "10",
     "flows": [
-        {"kind": "stock_sold", "label": "at the market", "amount": "50", "settled_on": "2026-08-01"},
+        {
+            "kind": "stock_sold",
+            "label": "at the market",
+            "amount": "50",
+            "settled_on": "2026-08-01",
+            "fees": "taken_out",
+        },
         {"kind": "bitcoin_bought", "label": "August", "amount": "60", "settled_on": "2026-08-02"},
         {
             "kind": "dividend",
@@ -155,12 +164,56 @@ def test_a_top_up_is_due_only_by_contract() -> None:
     result = answer(COLLATERAL, CALL)
     assert result["output"]["levels"][0]["top_up_is_due"] is None
     assert any("what-if" in u for u in result["unresolved"])
-    contract = answer(COLLATERAL, change(CALL, "levels.0.basis", "contract"))
-    assert contract["output"]["levels"][0]["top_up_is_due"] is True
-    assert any("notice period" in u for u in contract["unresolved"])
-    hidden = answer(COLLATERAL, change(change(CALL, "levels.0.basis", "contract"), "levels.0.ltv", None))
-    assert hidden["output"]["levels"][0]["top_up_is_due"] is None
+    call = {**CALL["levels"][0], "basis": "contract", "trigger": "margin_call"}
+
+    def due(**more: Any) -> tuple[Any, str]:
+        found = answer(COLLATERAL, {**CALL, "levels": [{**call, **more}]})
+        return found["output"]["levels"][0]["top_up_is_due"], " ".join(found["unresolved"])
+
+    met = {"conditions_met": "yes", "notice_hours": "24"}
+    assert due(**met)[0] is True
+    assert due(conditions_met="no")[0] is False
+    assert due(ltv="0.9")[0] is False  # The position is at 80%.
+    assert due(**met, ltv=None)[0] is None
+    for unknown, note in (({"conditions_met": "unknown"}, "conditions"), ({"notice_hours": None}, "notice")):
+        value, notes = due(**{**met, **unknown})
+        assert value is None
+        assert note in notes
     assert any("No contract level" in u for u in answer(COLLATERAL, {**CALL, "levels": []})["unresolved"])
+
+
+@pytest.mark.parametrize("trigger", ["initial", "liquidation", "release", "unknown"])
+def test_a_reached_level_of_another_kind_is_not_a_top_up(trigger: str) -> None:
+    """The name of a level is free text, so it decides nothing."""
+    level = {
+        **CALL["levels"][0],
+        "name": "margin call",
+        "basis": "contract",
+        "trigger": trigger,
+        "conditions_met": "yes",
+        "notice_hours": "24",
+    }
+    result = answer(COLLATERAL, {**CALL, "levels": [level]})
+    found = result["output"]["levels"][0]
+    assert (found["reached"], found["top_up_is_due"]) == (True, None)
+    assert any("not a margin call" in u for u in result["unresolved"])
+
+
+def test_new_coins_have_their_own_haircut() -> None:
+    def restore(haircut: Any) -> Any:
+        level = {**CALL["levels"][0], "restore_to_ltv": "0.5", "top_up_haircut": haircut}
+        return answer(COLLATERAL, {**CALL, "levels": [level]})["output"]["levels"][0]
+
+    assert (restore(None)["effective_btc_to_restore"], restore(None)["btc_to_restore"]) == ("30", None)
+    assert restore("0")["btc_to_restore"] == "30"
+    assert restore("0.25")["btc_to_restore"] == "40"
+    assert restore("1")["btc_to_restore"] is None  # Coins that do not count can never restore it.
+
+
+def test_a_position_cannot_be_seen_before_its_time() -> None:
+    error = refused(COLLATERAL, {**CALL, "observed_at": "2026-09-30T19:59:59Z"})
+    assert (error.code, error.field) == ("CLOCK_MISMATCH", "$.observed_at")
+    assert answer(COLLATERAL, {**CALL, "observed_at": NOW})
 
 
 def test_an_unknown_pledge_gives_a_range() -> None:
@@ -231,6 +284,35 @@ def test_bridge_refusals() -> None:
     assert refused(BRIDGE, change(CASH, "flows.0.amount", None)).code == "INVALID_INPUT"
     assert refused(BRIDGE, change(CASH, "flows.0.kind", "gift")).code == "INVALID_INPUT"
     assert answer(BRIDGE, {**CASH, "committed_at_end": None})["output"]["free_cash"] is None
+
+
+def test_cash_cannot_end_below_zero() -> None:
+    result = answer(BRIDGE, change(CASH, "flows.1.amount", "160"))
+    output = result["output"]
+    assert (output["opening_plus_flows"], output["financing_gap"]) == ("-12.5", "12.5")
+    assert (output["closing_cash"], output["free_cash"]) == (None, None)
+    assert any("is below zero" in u for u in result["unresolved"])
+    unsure = answer(BRIDGE, change(CASH, "flows.1.amount", {"low": "140", "high": "160"}))
+    assert unsure["output"]["financing_gap"] == {"low": "0", "high": "12.5"}
+    assert unsure["output"]["closing_cash"] is None
+    assert any("can be below zero" in u for u in unsure["unresolved"])
+
+
+def test_a_shortfall_of_free_cash_is_not_a_gap() -> None:
+    output = answer(BRIDGE, {**CASH, "committed_at_end": "100"})["output"]
+    assert (output["closing_cash"], output["financing_gap"]) == ("87.5", "0")
+    assert (output["free_cash"], output["free_cash_shortfall"]) == ("-17.5", "17.5")
+
+
+def test_sale_fees_count_once() -> None:
+    gross = change(CASH, "flows.0.fees", "in_fees_paid")
+    error = refused(BRIDGE, gross)
+    assert (error.code, error.field) == ("INCONSISTENT", "$.flows[0].fees")
+    fees = {"kind": "fees_paid", "label": "sales agents", "amount": "1", "settled_on": "2026-08-01"}
+    paid = answer(BRIDGE, {**gross, "flows": [*gross["flows"], fees]})
+    assert paid["output"]["closing_cash"] == "86.5"
+    unknown = answer(BRIDGE, change(CASH, "flows.0.fees", "unknown"))
+    assert any("fees are in the amount" in u for u in unknown["unresolved"])
 
 
 @pytest.mark.parametrize("day", ["2026-06-30", "2026-10-01"])

@@ -224,6 +224,15 @@ _LEVEL = Group(
             "The real contract, or a what-if of your own.",
             ("contract", "what_if"),
         ),
+        "trigger": Choice(
+            "What the contract does at this level: sets the first collateral, calls for more, sells, "
+            "releases coins, or not known.",
+            ("initial", "margin_call", "liquidation", "release", "unknown"),
+        ),
+        "conditions_met": Choice(
+            "Whether everything else that the contract asks for a call is fulfilled, such as a notice.",
+            ("yes", "no", "unknown"),
+        ),
         "ltv": Quantity(
             "Debt over eligible collateral value: 0.75 is 75%.", above_zero=True, maximum=10, unknown=True
         ),
@@ -231,6 +240,9 @@ _LEVEL = Group(
             "The level that a top-up must reach.", above_zero=True, maximum=10, unknown=True
         ),
         "notice_hours": Quantity("Time that the borrower has to act.", unknown=True),
+        "top_up_haircut": Quantity(
+            "Part of the value of new coins that the lender ignores.", 0, 1, unknown=True
+        ),
     },
 )
 _COLLATERAL_FIELDS: Mapping[str, Field] = {
@@ -271,11 +283,13 @@ def _level(level: Mapping[str, Any], debt: Range, value: Range, price: Range, bt
     result: dict[str, Any] = {
         "name": level["name"],
         "basis": level["basis"],
+        "trigger": level["trigger"],
         "ltv": level["ltv"],
         "reached": None,
         "debt_headroom": None,
         "price_at_level": None,
         "collateral_value_to_restore": None,
+        "effective_btc_to_restore": None,
         "btc_to_restore": None,
         "top_up_is_due": None,
     }
@@ -292,15 +306,29 @@ def _level(level: Mapping[str, Any], debt: Range, value: Range, price: Range, bt
         gap = debt.over(target) - value
         extra = Range(max(Fraction(0), gap.low), max(Fraction(0), gap.high))
         result["collateral_value_to_restore"] = extra
-        result["btc_to_restore"] = extra.over(price)
-    if level["basis"] == "contract":
-        result["top_up_is_due"] = result["reached"]
+        effective = extra.over(price)
+        result["effective_btc_to_restore"] = effective
+        haircut = level["top_up_haircut"]
+        if haircut is not None and haircut.high < 1:
+            result["btc_to_restore"] = effective.over(exactly(1) - haircut)
+    if level["basis"] == "contract" and level["trigger"] == "margin_call":
+        if result["reached"] is False or level["conditions_met"] == "no":
+            result["top_up_is_due"] = False
+        elif result["reached"] and level["conditions_met"] == "yes" and level["notice_hours"] is not None:
+            result["top_up_is_due"] = True
     return result
 
 
 def _price_in_debt_currency(values: Mapping[str, Any]) -> Range:
     """The mark, once every clock and currency agrees."""
     debt, mark, change = values["debt"], values["mark"], values["exchange_rate"]
+    if values["observed_at"] < debt["at"]:
+        refuse(
+            "CLOCK_MISMATCH",
+            "$.observed_at",
+            "The position was observed before its own time",
+            "Observe the debt, the coins and the price at or after their moment.",
+        )
     clocks = {"$.mark.at": mark["at"], **{f"$.lots[{i}].at": x["at"] for i, x in enumerate(values["lots"])}}
     if change is not None:
         clocks["$.exchange_rate.at"] = change["at"]
@@ -341,8 +369,15 @@ def _level_notes(levels: list[dict[str, Any]]) -> list[str]:
             unresolved.append(f"{level['name']}: the level is not known, so nothing says if a top-up is due.")
         elif level["basis"] == "what_if":
             unresolved.append(f"{level['name']}: a what-if, not a contract. It does not make a top-up due.")
-        elif level["notice_hours"] is None:
-            unresolved.append(f"{level['name']}: the notice period is not known.")
+        elif level["trigger"] != "margin_call":
+            unresolved.append(f"{level['name']}: not a margin call, so it says nothing about a top-up.")
+        else:
+            if level["conditions_met"] == "unknown":
+                unresolved.append(f"{level['name']}: it is not known if the other conditions are met.")
+            if level["notice_hours"] is None:
+                unresolved.append(f"{level['name']}: the notice period is not known.")
+        if level["restore_to_ltv"] is not None and level["top_up_haircut"] is None:
+            unresolved.append(f"{level['name']}: the haircut of new coins is not known.")
     return unresolved
 
 
@@ -402,7 +437,7 @@ def _collateral(values: dict[str, Any]) -> Finding:
 # Cash
 
 _FLOWS: Mapping[str, tuple[int, str]] = {
-    "stock_sold": (1, "Cash from selling shares, after sales fees."),
+    "stock_sold": (1, "Cash from selling shares."),
     "loan_drawn": (1, "Cash from a loan."),
     "bitcoin_sold": (1, "Cash from selling coins."),
     "other_in": (1, "Any other cash in."),
@@ -415,6 +450,10 @@ _FLOWS: Mapping[str, tuple[int, str]] = {
     "other_out": (-1, "Any other cash out."),
 }
 _SETTLED = Day("Day when the cash moved.", unknown=True)
+_SALE_FEES = Choice(
+    "Where the fees of this sale are: already taken out of the amount, in a fees_paid flow, or not known.",
+    ("taken_out", "in_fees_paid", "unknown"),
+)
 _BRIDGE_FIELDS: Mapping[str, Field] = {
     "company": Text("Name of the company."),
     "currency": _CURRENCY,
@@ -436,6 +475,7 @@ _BRIDGE_FIELDS: Mapping[str, Field] = {
                             "label": Text("Which one."),
                             "amount": Quantity("Amount, not below zero.", ranged=True),
                             "settled_on": _SETTLED,
+                            **({"fees": _SALE_FEES} if kind == "stock_sold" else {}),
                         },
                     )
                     for kind, (_, about) in _FLOWS.items()
@@ -462,9 +502,56 @@ _BRIDGE_FIELDS: Mapping[str, Field] = {
 }
 
 
+def _sale_fees(flows: list[dict[str, Any]]) -> list[str]:
+    """Fees may be taken out of a sale or stand in their own flow, never both and never nowhere."""
+    paid = any(f["kind"] == "fees_paid" for f in flows)
+    unresolved = []
+    for i, flow in enumerate(flows):
+        if flow["kind"] != "stock_sold":
+            continue
+        if flow["fees"] == "in_fees_paid" and not paid:
+            refuse(
+                "INCONSISTENT",
+                f"$.flows[{i}].fees",
+                "The fees of this sale are said to be in a fees_paid flow, but there is none",
+                "Add the fees_paid flow, or give the amount after fees.",
+            )
+        if flow["fees"] == "unknown":
+            unresolved.append(f"stock_sold {flow['label']}: it is not known if its fees are in the amount.")
+    return unresolved
+
+
+def _achievable(calculated: Range, held: list[Range | None]) -> tuple[dict[str, Any], list[str]]:
+    """Cash cannot be below zero. A result below zero is a gap in the financing or in the list of flows."""
+    output: dict[str, Any] = {
+        "opening_plus_flows": calculated,
+        "closing_cash": calculated if calculated.low >= 0 else None,
+        "financing_gap": _below_zero(calculated),
+        "free_cash": None,
+        "free_cash_shortfall": None,
+    }
+    if calculated.low < 0:
+        sure = "is" if calculated.high < 0 else "can be"
+        return output, [
+            f"The opening cash and the flows {sure} below zero, which no company can hold. A payment, a "
+            "loan or a sale is missing, or a number is wrong."
+        ]
+    restricted, committed = held
+    if restricted is None or committed is None:
+        return output, ["Free cash needs the restricted and the committed cash at the end."]
+    free = calculated - restricted - committed
+    output |= {"free_cash": free, "free_cash_shortfall": _below_zero(free)}
+    return output, []
+
+
+def _below_zero(value: Range) -> Range:
+    return Range(max(Fraction(0), -value.high), max(Fraction(0), -value.low))
+
+
 def _bridge(values: dict[str, Any]) -> Finding:
     start, end = _in_order(values)
-    lines, outside, unresolved = [], [], []
+    lines: list[dict[str, Any]] = []
+    outside, unresolved = [], _sale_fees(values["flows"])
     seen: set[tuple[str, str]] = set()
     for i, flow in enumerate(values["flows"]):
         path, day, sign = f"$.flows[{i}]", flow["settled_on"], -1
@@ -498,20 +585,15 @@ def _bridge(values: dict[str, Any]) -> Finding:
         )
     change = total(x["cash"] for x in lines)
     closing = values["opening_cash"] + change
-    held = [values["restricted_at_end"], values["committed_at_end"]]
-    free = None
-    if None in held:
-        unresolved.append("Free cash needs the restricted and the committed cash at the end.")
-    else:
-        free = closing - held[0] - held[1]
+    held, notes = _achievable(closing, [values["restricted_at_end"], values["committed_at_end"]])
+    unresolved += notes
     reported = values["reported_closing_cash"]
     residual = None if reported is None else reported - closing
     kinds = sorted({x["kind"] for x in lines})
     return Finding(
         output={
             "cash_change": change,
-            "closing_cash": closing,
-            "free_cash": free,
+            **held,
             "by_kind": {k: total(x["cash"] for x in lines if x["kind"] == k) for k in kinds},
             "not_counted": outside,
             "reported_closing_cash": reported,
@@ -548,10 +630,12 @@ CAPABILITIES: tuple[Capability, ...] = (
         "collateral_position",
         validation="exact_accounting",
         about="Loan-to-value from the pledged coins at one moment, and the distance to each level.",
-        never="It does not predict a sale. Without a contract level it never says that a top-up is due.",
+        never="It does not predict a sale. It says that a top-up is due only for a margin call of the real "
+        "contract whose conditions and notice period are given.",
         fields=_COLLATERAL_FIELDS,
         optional=("exchange_rate",),
         work=_collateral,
+        version=2,
     ),
     capability(
         "cash_bridge",
@@ -561,5 +645,6 @@ CAPABILITIES: tuple[Capability, ...] = (
         fields=_BRIDGE_FIELDS,
         optional=("reported_closing_cash",),
         work=_bridge,
+        version=2,
     ),
 )

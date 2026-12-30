@@ -1,0 +1,145 @@
+{
+ "what": "Creations, redemptions and cash of 12 US spot bitcoin funds, 2026-01-01 to 2026-09-30, in dollars. null is not disclosed.",
+ "read_by": "The reviewer of this project read these numbers in the 10-Q filings named here. We did not open the filings.",
+ "copied_from": "https://github.com/newsbubbles/bitcoin-systems-lab/blob/8eeae523ec18d8d3f94a30c7f6499d73df47aa08/feedback/2026-12-30-three-capabilities-review-24901c3.md",
+ "retrieved": "2026-12-30",
+ "ibit_receivable_change": 28437344,
+ "funds": [
+  {
+   "product": "ARKB",
+   "creations": 2322894000,
+   "redemptions": 2547966000,
+   "creations_in_kind": 89541000,
+   "redemptions_in_kind": 129332000,
+   "financing_net": null,
+   "coin_net": -185281000,
+   "pages": "4 capital; 8 Note 2B routes/trades",
+   "filing": "https://www.sec.gov/Archives/edgar/data/1869699/000121390026116875/ea0309786-10q_ark21shares.htm"
+  },
+  {
+   "product": "BITB",
+   "creations": 1081218000,
+   "redemptions": 1103210000,
+   "creations_in_kind": 264810000,
+   "redemptions_in_kind": 161821000,
+   "financing_net": -125113000,
+   "coin_net": -125112000,
+   "pages": "4 capital; 5 cash/noncash; 9 rollforward",
+   "filing": "https://www.sec.gov/Archives/edgar/data/1763415/000119312526451777/bitb-20260930.htm"
+  },
+  {
+   "product": "BRRR",
+   "creations": 67404422,
+   "redemptions": 65828333,
+   "creations_in_kind": null,
+   "redemptions_in_kind": null,
+   "financing_net": null,
+   "coin_net": null,
+   "pages": "4 capital; 8 Note 2 investment rollforward (unclassified)",
+   "filing": "https://www.sec.gov/Archives/edgar/data/1841175/000199937126025200/brrr-10q_093026.htm"
+  },
+  {
+   "product": "BTC",
+   "creations": 1326995000,
+   "redemptions": 310456000,
+   "creations_in_kind": null,
+   "redemptions_in_kind": null,
+   "financing_net": null,
+   "coin_net": null,
+   "pages": "6 capital; no separate financing cash statement",
+   "filing": "https://www.sec.gov/Archives/edgar/data/2015034/000201503426000010/btc-20260930.htm"
+  },
+  {
+   "product": "BTCO",
+   "creations": 81965239,
+   "redemptions": 143627117,
+   "creations_in_kind": 6665380,
+   "redemptions_in_kind": 12555956,
+   "financing_net": -55771302,
+   "coin_net": -55771302,
+   "pages": "6 capital; 7 cash/noncash",
+   "filing": "https://www.sec.gov/Archives/edgar/data/1855781/000119312526450234/btco-20260930.htm"
+  },
+  {
+   "product": "BTCW",
+   "creations": 52177602,
+   "redemptions": 18320763,
+   "creations_in_kind": 0,
+   "redemptions_in_kind": 0,
+   "financing_net": 33856839,
+   "coin_net": 33856839,
+   "pages": "6 capital; 7 cash",
+   "filing": "https://www.sec.gov/Archives/edgar/data/1850391/000121465926014148/wtb11726110q.htm"
+  },
+  {
+   "product": "EZBC",
+   "creations": 102874604,
+   "redemptions": 106021403,
+   "creations_in_kind": 0,
+   "redemptions_in_kind": 0,
+   "financing_net": -8197611,
+   "coin_net": -8822987,
+   "pages": "20 capital; 19 cash, plus two fiscal filings below",
+   "filing": "https://www.sec.gov/Archives/edgar/data/1992870/000114036126043701/ef20080543_10q.htm",
+   "more_filings": [
+    "https://www.sec.gov/Archives/edgar/data/1992870/000114036126026744/ef20070486_10k.htm",
+    "https://www.sec.gov/Archives/edgar/data/1992870/000114036126005787/ef20060840_10q.htm"
+   ]
+  },
+  {
+   "product": "FBTC",
+   "creations": 5589285000,
+   "redemptions": 6776983000,
+   "creations_in_kind": 1693122000,
+   "redemptions_in_kind": 1819557000,
+   "financing_net": -1002265000,
+   "coin_net": -1002265000,
+   "pages": "3 capital; 4 cash/noncash",
+   "filing": "https://www.sec.gov/Archives/edgar/data/1852317/000119312526451451/ck0001852317-20260930.htm"
+  },
+  {
+   "product": "GBTC",
+   "creations": 303567000,
+   "redemptions": 2982639000,
+   "creations_in_kind": null,
+   "redemptions_in_kind": null,
+   "financing_net": null,
+   "coin_net": null,
+   "pages": "6 capital; no separate financing cash statement",
+   "filing": "https://www.sec.gov/Archives/edgar/data/1588489/000158848926000007/gbtc-20260930.htm"
+  },
+  {
+   "product": "HODL",
+   "creations": 313728736,
+   "redemptions": 386371759,
+   "creations_in_kind": 557990,
+   "redemptions_in_kind": 0,
+   "financing_net": null,
+   "coin_net": -73385140,
+   "pages": "3 capital; 6 Note 2C rollforward",
+   "filing": "https://www.sec.gov/Archives/edgar/data/1838028/000093041326003323/c118068_10q-ixbrl.htm"
+  },
+  {
+   "product": "IBIT",
+   "creations": 19841750717,
+   "redemptions": 16554942832,
+   "creations_in_kind": 15295736223,
+   "redemptions_in_kind": 7529444375,
+   "financing_net": -4507921307,
+   "coin_net": -4615601151,
+   "pages": "3 capital (sum three quarters); 5 cash/noncash; 1 receivable",
+   "filing": "https://www.sec.gov/Archives/edgar/data/1980994/000143774926035539/ibit20260930_10q.htm"
+  },
+  {
+   "product": "MSBT",
+   "creations": 782017305,
+   "redemptions": 5260870,
+   "creations_in_kind": 356859850,
+   "redemptions_in_kind": 0,
+   "financing_net": 419896585,
+   "coin_net": 419896585,
+   "pages": "4 capital; 5 cash/noncash",
+   "filing": "https://www.sec.gov/Archives/edgar/data/2103612/000110465926127024/msbt-20260930x10q.htm"
+  }
+ ]
+}

@@ -118,8 +118,8 @@ def test_known_in_kind_creations_give_the_reported_cash() -> None:
     }
 
 
-# These two numbers are not in the facts service. The reviewer read them in the filings and gave them in
-# feedback/2026-12-30-fund-capability-review-0d63d40.md of the original Lab's repository.
+# These numbers are not in the facts service. The reviewer read them in the filings and gave them in the two
+# fund reviews of 2026-12-30, in the feedback folder of the original Lab's repository.
 IBIT_REDEEMED_IN_KIND = 7_529_444_375  # 10-Q for 2026-09-30, pages 3 and 5 and note 2B
 EZBC_SHARES_PAYABLE = 5_050_865  # 10-Q for 2025-12-31, pages 16, 19 and 20
 
@@ -146,8 +146,8 @@ def test_the_whole_route_of_one_fund() -> None:
     assert row["cash_net"] == "-4479483963"
     # The reported number counts paid cash. The difference is named, and it is not called an error.
     assert (row["reported_less_calculated"], row["reported_is_possible"]) == ("-28437344", None)
-    # On the same day the fund owed almost this amount for coins. That is another kind of debt, 721 dollars
-    # smaller. The nearness is noted, not explained.
+    # The share receivable closes it, see the last test. The fund also owed almost this amount for coins. That
+    # is another kind of debt, 721 dollars smaller. The nearness is noted, not explained.
     owed = {
         f["end"]: f["value"] for f in FILED["IBIT"]["facts"] if f["concept"] == "PayableInvestmentPurchase"
     }
@@ -204,3 +204,80 @@ def test_net_capital_of_ten_funds() -> None:
             came, left = sides(fund)[("2026-04-07", "2026-09-30")]
             total += came - left
     assert total == 892_055_587
+
+
+READ = records("funds_filings_2026.json")
+"""The filings of all 12 funds for the nine months, as the reviewer read them."""
+
+
+def test_what_the_reviewer_read_agrees_with_the_facts_service() -> None:
+    same, only_there = 0, []
+    for row in READ["funds"]:
+        known = facts(row["product"]).get(NINE, {}) if row["product"] in FILED else {}
+        pairs = [(row["financing_net"], known.get("NetCashProvidedByUsedInFinancingActivities"))]
+        if row["product"] in FILED and NINE in sides(row["product"]):
+            pairs += zip((row["creations"], row["redemptions"]), sides(row["product"])[NINE], strict=True)
+        for ours, theirs in pairs:
+            if None not in (ours, theirs):
+                assert ours == theirs, row["product"]
+                same += 1
+            elif theirs is not None:
+                only_there.append(row["product"])
+    assert (same, only_there) == (19, [])
+
+
+def test_the_research_total_of_twelve_funds() -> None:
+    """The total that the original research gives, from the same filings. It is not a new holdout."""
+    products = [
+        {
+            "issuer": row["product"],
+            "product": row["product"],
+            "share_class": "fund ordinary",
+            "gross_basis": "reported_gross",
+            "creations": {"total": row["creations"], "in_kind": row["creations_in_kind"]},
+            "redemptions": {"total": row["redemptions"], "in_kind": row["redemptions_in_kind"]},
+        }
+        for row in READ["funds"]
+    ]
+    result = answer(
+        "fund_cash_route",
+        {
+            "source": READ["copied_from"],
+            "observed_at": "2026-10-01T00:00:00Z",
+            "available_at": "2026-12-26T19:13:44Z",
+            "currency": "USD",
+            "unit": "dollars",
+            "valuation": "issuer reported period transaction values",
+            "period_start": NINE[0],
+            "period_end": NINE[1],
+            "products": products,
+        },
+    )
+    output = result["output"]
+    assert output["net_capital"] == "864250548"
+    assert output["cash_net"] == {"low": "-8888297986", "high": "-3831408231"}
+    assert sum(r["creations_in_kind"] is not None for r in READ["funds"]) == 9
+    # Ten funds, and the two whose cash flow is not their capital.
+    left_out = [r["creations"] - r["redemptions"] for r in READ["funds"] if r["product"] in ("BTCO", "BTCW")]
+    assert 892_055_587 + sum(left_out) == 864_250_548
+
+
+def test_the_share_receivable_closes_the_settlement_of_one_fund() -> None:
+    """IBIT was owed this amount for sold shares at the end. It is not the debt for coins, 721 less."""
+    (row,) = (r for r in READ["funds"] if r["product"] == "IBIT")
+    out = call(
+        "IBIT",
+        NINE,
+        row["creations"],
+        row["redemptions"],
+        in_kind=row["creations_in_kind"],
+        out_kind=row["redemptions_in_kind"],
+        receivable_change=READ["ibit_receivable_change"],
+        payable_change=0,
+        cash_fees=0,
+        reported_cash_net=facts("IBIT")[NINE]["NetCashProvidedByUsedInFinancingActivities"],
+        reported_cash_basis="settled_share_cash",
+    )
+    found = out["products"][0]
+    assert out["cash_net_settled"] == "-4507921307"
+    assert (found["reported_less_calculated"], found["reported_is_possible"]) == ("0", True)

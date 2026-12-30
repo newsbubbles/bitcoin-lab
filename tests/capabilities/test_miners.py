@@ -90,6 +90,27 @@ def test_refusals() -> None:
     assert refused(EQUIVALENT, time).field == "$.network.hash_rate.segments"
 
 
+def test_the_period_must_have_ended() -> None:
+    early = {"observed_at": "2025-01-01T00:00:00Z", "available_at": "2025-01-01T00:00:00Z"}
+    for name, call in (
+        ("network_reward_rate", {"network": NETWORK, **CLOCKS}),
+        (EQUIVALENT, MINER),
+        (EXPECTED, EXPECT),
+    ):
+        error = refused(name, {**call, **early})
+        assert (error.code, error.field) == ("CLOCK_MISMATCH", "$.observed_at")
+        assert answer(name, {**call, "observed_at": PERIOD["end"]})
+
+
+def test_blocks_that_paid_nothing_give_no_hash_rate() -> None:
+    """All coins are mined by then, so the subsidy is zero."""
+    late = {**NETWORK, "first_height": 7000000, "last_height": 7000000, "fees_btc": "0"}
+    for fees in ("0", {"low": "0", "high": "1"}):
+        error = refused(EQUIVALENT, {**MINER, "network": {**late, "fees_btc": fees}, "mined_btc": "0"})
+        assert (error.code, error.field) == ("UNIDENTIFIED", "$.network.fees_btc")
+    assert answer(EXPECTED, {**EXPECT, "network": late})["output"]["expected_btc"] == "0"
+
+
 def test_a_label_made_from_production_is_flagged() -> None:
     label = {"ehs": "9.5", "basis": "production"}
     result = answer(EQUIVALENT, {**MINER, "reported": label})

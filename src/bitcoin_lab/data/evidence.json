@@ -15,12 +15,17 @@
       {
         "what": "The whole route with both in-kind sides known, against the financing cash flow",
         "sample": "IBIT, 2026-01-01 to 2026-09-30",
-        "result": "Calculated -4,479,483,963 dollars, reported -4,507,921,307, on different clocks. The difference of -28,437,344 is not explained. At the end of the period the fund owed 28,436,623 for coins, which is another kind of debt"
+        "result": "Before settlement: calculated -4,479,483,963 dollars, reported -4,507,921,307. With the 28,437,344 dollars that the fund was still owed for sold shares, the two are equal"
       },
       {
         "what": "The settlement clock against the financing cash flow",
         "sample": "EZBC, 2025-04-01 to 2025-12-31",
         "result": "Residual -53 dollars. The filing explains it: a slippage adjustment that was still due when the redemption settled"
+      },
+      {
+        "what": "The totals of the original research for all 12 US spot bitcoin funds",
+        "sample": "12 funds, 2026-01-01 to 2026-09-30, from the 10-Q filings as the reviewer read them. The in-kind part of 9 is known",
+        "result": "Reproduced: net capital +864,250,548 dollars, cash between -8,888,297,986 and -3,831,408,231. The cash leaves the funds even if every unknown part is in kind"
       }
     ],
     "sources": [
@@ -35,13 +40,20 @@
         "url": "https://github.com/newsbubbles/bitcoin-systems-lab/blob/main/feedback/2026-12-30-fund-capability-review-0d63d40.md",
         "retrieved": "2026-12-30",
         "fixture": "tests/capabilities/test_funds_filings.py"
+      },
+      {
+        "publisher": "The 10-Q filings of the 12 funds; each row has its filing and page. The reviewer of this project read them; we did not open the filings",
+        "url": "https://github.com/newsbubbles/bitcoin-lab/blob/main/tests/capabilities/fixtures/funds_filings_2026.json",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/funds_filings_2026.json"
       }
     ],
     "limits": [
-      "2 of the checks have an informative route: IBIT with both in-kind sides, and EZBC, which deals in cash. The other ranges only show that the bounds hold.",
-      "Only one check compares on the same clock: EZBC.",
-      "The check is retrospective. The fixture has filing days, but the calls do not use them as the day when each fact was first known.",
-      "The research totals for 12 funds are not reproduced: neither net capital of +864.251 million dollars nor the cash range. Ten funds give +892.056 million. For BTCO and BTCW the facts service has only a cash flow, which is not capital."
+      "3 of the checks have an informative route: IBIT with both in-kind sides, EZBC, which deals in cash, and the 12 funds together. The other ranges only show that the bounds hold.",
+      "Only two checks compare on the same clock: IBIT and EZBC.",
+      "The total of the 12 funds repeats the original research from the same filings. It is not a new test. It takes EZBC and BTCW as cash only, because their filings show no in-kind part.",
+      "GBTC, BRRR and BTC do not say how much was in kind. They make the whole width of the range.",
+      "The check is retrospective. The fixture has filing days, but the calls do not use them as the day when each fact was first known."
     ]
   },
   "network_reward_rate": {
@@ -99,6 +111,7 @@
       }
     ],
     "limits": [
+      "An equivalent of the reward, not certified physical hash rate.",
       "No report says how the average operating hash rate was measured. In 34 of 48 months it agrees with the calculation to the last printed digit. That is close enough to suspect that the reports use paid work, not machines. If so, the comparison is partly circular, and the error against real machines is not known.",
       "The report does not always say if hosted machines or pool payments are inside. The checks take all output as the miner's own.",
       "Large listed miners, 2024 to 2026. Nothing is known about small miners, private pools or other years.",
@@ -129,6 +142,8 @@
       }
     ],
     "limits": [
+      "An equivalent of the reward, not certified physical hash rate.",
+      "This is the same equation as miner_equivalent_hash, so the two directions are not two independent tests.",
       "No report says how the average operating hash rate was measured. In 34 of 48 months it agrees with the calculation to the last printed digit. That is close enough to suspect that the reports use paid work, not machines. If so, the comparison is partly circular, and the error against real machines is not known.",
       "The report does not always say if hosted machines or pool payments are inside. The checks take all output as the miner's own.",
       "Large listed miners, 2024 to 2026. Nothing is known about small miners, private pools or other years.",
@@ -175,6 +190,11 @@
         "what": "LTV that a company states itself",
         "sample": "USBC, 2026-07-31",
         "result": "Agrees with 59.8% to the printed digit"
+      },
+      {
+        "what": "Unpaid interest from loan_balance, added to the debt",
+        "sample": "Semler, 2025-09-30",
+        "result": "LTV 55.75% instead of 55.66%. Conditional: the day count and that the interest was unpaid are our reading. Nobody reported this LTV"
       }
     ],
     "sources": [
@@ -193,7 +213,7 @@
     ],
     "limits": [
       "The debt in the check is principal only. Unpaid interest is not in the filings for each date.",
-      "Reported fair value is itself coins times a market price. So the check tests which coins count, the clock and the price source. It does not test what a sale would bring.",
+      "Reported fair value is itself coins times a market price, and it can come from the same Coinbase price that we use. So the check tests which coins count and the clock. It is not an independent test of the price, and it does not test what a sale would bring.",
       "Levels, notice and top-ups are not checked: no company reported a margin call with its amount.",
       "Part of Hut 8's pledged coins also secures call options."
     ]
@@ -208,7 +228,7 @@
       },
       {
         "what": "Cash at the end from the named flows, against reported cash",
-        "sample": "Strive, from 2025-12-31 to three later quarter ends",
+        "sample": "Strive, from 2025-12-31 to three later quarter ends. Two lines are absent from the facts service in the first window and one in the second",
         "result": "Residuals $0.479m, $2.173m and $3.688m, on cash changes of $27.6m, $78.0m and $217.9m"
       }
     ],
@@ -229,7 +249,10 @@
     "limits": [
       "One company. The three windows share a start, so they are not three separate tests.",
       "The flows and the closing cash come from one cash flow statement, which balances by design. The residuals show which investing flows our list left out, not an error of the filing.",
-      "The filing gives totals, not payment days. For these three bridges the last day stands for the whole window."
+      "The filing gives totals, not payment days. For these three bridges the last day stands for the whole window.",
+      "A line that the facts service does not have is left out and named. It is not taken as zero, so a residual can hold it.",
+      "The dividend range holds only if the share count moved in one direction between two weekly notices. The later notice was not known on the record day.",
+      "The bridge uses gross sale proceeds and the issuance costs as a separate line."
     ]
   }
 }
