@@ -5,15 +5,9 @@ The start state and the events come from one node. The end state comes from a se
 
 from __future__ import annotations
 
-import json
-from collections.abc import Sequence
-from typing import Any
+from chain import ANCHOR, NODE, OTHER_NODE, argument, ask, calls, signed, words
+from fetch import save
 
-from fetch import get, save
-
-NODE, OTHER_NODE = "https://rpc.mevblocker.io", "https://eth.drpc.org"
-ANCHOR = 26_700_000
-"""One block for every pool, chosen before any event was read."""
 POOLS = {
     "USDC/WETH 0.05%": ("0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640", 1_500, 4_000),
     "WBTC/WETH 0.3%": ("0xcbcdf9626bc03e24f779434178a73a0b4bad62ed", 20_000, None),
@@ -31,48 +25,7 @@ OTHER = {
 """Events that change neither the price nor the liquidity."""
 SLOT0, LIQUIDITY, FEE, SPACING = "0x3850c7bd", "0x1a686502", "0xddca3f43", "0xd0c93a7c"
 BITMAP, TICKS = "0x5339c296", "0xf30dba93"
-MULTICALL, AGGREGATE = "0xca11bde05977b3631167028862be2a173976ca11", "0x252dba42"
 MAX_TICK = 887272
-
-
-def ask(node: str, method: str, *params: Any) -> Any:
-    return json.loads(get(node, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}))["result"]
-
-
-def signed(word: str) -> int:
-    value = int(word, 16)
-    return value - 2**256 if value >> 255 else value
-
-
-def words(data: str) -> list[int]:
-    return [signed(data[i : i + 64]) for i in range(0, len(data), 64)]
-
-
-def calls(node: str, pool: str, block: int, asked: Sequence[str]) -> list[list[int]]:
-    """Many reads of one contract at one block, packed into a few calls of the Multicall contract."""
-    results = []
-    for start in range(0, len(asked), 200):
-        part = [d.removeprefix("0x") for d in asked[start : start + 200]]
-        items = [
-            pool.removeprefix("0x").zfill(64)
-            + f"{64:064x}{len(d) // 2:064x}"
-            + d.ljust(-(-len(d) // 64) * 64, "0")
-            for d in part
-        ]
-        offsets, place = "", 32 * len(items)
-        for item in items:
-            offsets, place = offsets + f"{place:064x}", place + len(item) // 2
-        data = f"{AGGREGATE}{32:064x}{len(items):064x}{offsets}{''.join(items)}"
-        body = ask(node, "eth_call", {"to": MULTICALL, "data": data}, hex(block))[2 + 3 * 64 :]
-        for i in range(len(items)):
-            at = int(body[64 * i : 64 * (i + 1)], 16) * 2
-            size = int(body[at : at + 64], 16) * 2
-            results.append(words(body[at + 64 : at + 64 + size]))
-    return results
-
-
-def argument(selector: str, value: int) -> str:
-    return selector + format(value % 2**256, "064x")
 
 
 def state(node: str, pool: str, block: int) -> dict[str, int]:

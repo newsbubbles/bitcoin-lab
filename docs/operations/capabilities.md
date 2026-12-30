@@ -298,3 +298,69 @@ assert int(found["low"]) <= 6 * 10**18 <= int(found["high"])
 - A swap that did not move the price says nothing about the liquidity, and is refused.
 - A quote is for one pool, as the first trade after a known block. It is not the depth of the market.
 - On three real pools all 2,914 events and three independently read end states agree to the last unit.
+
+## Morpho loan markets
+
+One market of Morpho Blue, in the whole numbers of its contract. `morpho_replay` brings a known state forward through a complete list of events. `morpho_rate_at_target` finds the hidden rate at 90% utilization from what the last accruals added. `morpho_accrue` adds the interest up to a later time, if nothing else happens before it.
+
+The example joins all three on real events. The last line is what the contract did next.
+
+```python
+from bitcoin_lab.capabilities import run_capability
+
+market = {
+    "source": "Ethereum event logs and Morpho storage",
+    "observed_at": "2026-12-24T12:00:00Z",
+    "available_at": "2026-12-24T12:00:00Z",
+    "chain": "ethereum",
+    "contract": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+    "irm": "0x870ac11d48b15db9a138cf899d20f13f79ba00bc",
+    "market": "0x64d65c9a2d91c36d56fbc42d69e979335320169b3df63bf92789e2c8883fcc64",
+}
+anchor = {
+    "block": 26700000,
+    "time": 1798112363,
+    "supply_assets": "252831274104657",
+    "supply_shares": "228959467357893703209",
+    "borrow_assets": "224263066467767",
+    "borrow_shares": "200345496384367492568",
+    "fee": "0",
+}
+first = {"block": 26700072, "time": 1798113335}
+second = {"block": 26700093, "time": 1798113587}
+interest = {"rate": "1084949838", "interest": "236501505", "fee_shares": "0"}
+more_interest = {"rate": "1084916848", "interest": "61312028", "fee_shares": "0"}
+amount = "99248335961"
+events = [
+    {"kind": "supply_collateral", **first, "log": 796, "assets": "61905212"},
+    {"kind": "accrue", **first, "log": 801, **interest},
+    {"kind": "repay", **first, "log": 802, "assets": "4946910000", "shares": "4419319284058652"},
+    {"kind": "accrue", **second, "log": 86, **more_interest},
+    {"kind": "withdraw", **second, "log": 87, "assets": amount, "shares": "89877407182124895"},
+    {"kind": "supply", **second, "log": 98, "assets": amount, "shares": "89877407182124894"},
+]
+history = {"from_block": 26700001, "to_block": 26700093, "complete_because": "all logs were read"}
+ledger = run_capability("morpho_replay", {**market, "anchor": anchor, "history": history, "events": events})
+now = ledger["output"]
+
+windows = {"windows": now["last_windows"], "cutoff_time": second["time"]}
+hidden = run_capability("morpho_rate_at_target", {**market, **windows})["output"]
+assert hidden["rate_at_target"] == "1096807340"
+
+totals = ("supply_assets", "supply_shares", "borrow_assets", "borrow_shares", "fee")
+state = {"time": int(now["time"]), **{name: now[name] for name in totals}}
+rate = {"rate_at_target": hidden["rate_at_target"], "rate_time": int(hidden["time"])}
+after = run_capability("morpho_accrue", {**market, "state": state, **rate, "to_time": 1798113695})
+assert after["output"]["interest"] == "26276481"
+```
+
+- Amounts are raw whole numbers. The decimals of the tokens play no part, so look them up before you compare two markets.
+- `time` in a state is the time of the last accrual, not of your reading. The totals and the rate at target must belong to the same time, or the call is refused.
+- Only the one deployment on Ethereum in the example is supported. Another chain or interest rate contract is refused, because its arithmetic was not checked.
+- The replay needs every event of the market. Each rate, interest, share and bad debt is recalculated. If you leave out `rate_at_target`, the rates come from the events and are not recalculated.
+- **A missing change of collateral shows only in a followed account.** Give `positions` at the start and at the end to see it.
+- The hidden rate is a range that holds every value that fits. Each accrual changes it, so the windows must follow each other without a gap. `cutoff_time` keeps later facts out of a test.
+- Interest that is too small to show the rate is refused as `UNIDENTIFIED`.
+- **An accrual forward is exact only if nothing happens before it.** One accrual ahead, the range held the truth in all 921 tests. An hour ahead, lenders and borrowers change the market, and the answer is hardly better than the last rate.
+- No answer says whether a loan is safe. That needs the price of the collateral.
+- On five real markets all 2,320 events, all 976 rates and 227 accounts agree to the last unit with a second node.
