@@ -53,6 +53,21 @@ def test_same_answers_over_a_socket() -> None:
         server.server_close()
 
 
+def test_a_refusal_of_a_large_body_always_arrives() -> None:
+    """Closing while the client still sends makes some systems throw the answer away."""
+    server = make_server(Service(), port=0)
+    Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        for size in [100_001, 3_000_000] * 60:
+            connection = HTTPConnection(*server.server_address, timeout=30)
+            connection.request("POST", "/api/v1/run", b" " * size)
+            assert connection.getresponse().status == 413
+            connection.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
 @pytest.mark.parametrize("case", load("cli.json.gz"), ids=lambda c: " ".join(c["argv"])[:40] or "none")
 def test_command_line(case: dict[str, Any]) -> None:
     done = subprocess.run(  # noqa: S603

@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from contextlib import suppress
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socket import SHUT_WR
+from time import monotonic
 from typing import Any, Final
 from urllib.parse import urlsplit
 
@@ -103,6 +106,7 @@ def respond(service: Service, method: str, target: str, body: str = "") -> Respo
         return _json({"error": error_dict(error)}, 400)
 
 
+_DISCARD_SECONDS = 5
 _TOO_LARGE = Response(413, dumps({"error": {"code": "REQUEST_TOO_LARGE", "hint": "Split large requests."}}))
 _NO_LENGTH = Response(
     411, dumps({"error": {"code": "REQUEST_ERROR", "hint": "Send the body with a Content-Length header."}})
@@ -144,6 +148,18 @@ def make_server(service: Service, port: int = DEFAULT_PORT) -> ThreadingHTTPServ
             self.end_headers()
             if self.command != "HEAD":
                 self.wfile.write(content)
+            if isinstance(body, Response):
+                self._discard()
+
+        def _discard(self) -> None:
+            """Take what the client still sends. Without this, some systems throw the answer away."""
+            end = monotonic() + _DISCARD_SECONDS
+            with suppress(OSError):
+                self.wfile.flush()
+                self.connection.shutdown(SHUT_WR)
+                self.connection.settimeout(1)
+                while monotonic() < end and self.rfile.read1(65_536):
+                    pass
 
         def log_message(self, format: str, *args: Any) -> None:
             """Silent: the service writes one line for each operation."""
