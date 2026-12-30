@@ -70,3 +70,67 @@ assert answer["output"]["cash_net"] == {"low": "-70", "high": "10"}
 - To compare with a reported number, send `reported_cash_net` together with `reported_cash_basis`: `capital_route`, `settled_share_cash`, `investment_execution` or `unknown`. `reported_is_possible` is true or false only if the calculation has a number that counts the same thing. If not, it is null, and the difference is shown but is not an error of either number.
 - Cash owed for coins that the fund bought is not cash owed for redeemed shares. The settlement fields take only the second kind.
 - The answer says nothing about which market the cash reached, on which day, or who traded.
+
+## Miners
+
+`network_reward_rate` gives the subsidy plus fees of a span of blocks, and the BTC that one average EH/s earned. `miner_equivalent_hash` turns a miner's own output into the hash rate that would have earned it. `miner_expected_btc` goes the other way.
+
+```python
+from bitcoin_lab.capabilities import run_capability
+
+june = {"start": "2025-06-01T00:00:00Z", "end": "2025-07-01T00:00:00Z"}
+clocks = {"observed_at": "2025-07-01T00:00:00Z", "available_at": "2025-08-06T00:00:00Z"}
+network = {
+    **june,
+    "first_height": 899297,
+    "last_height": 903454,
+    "fees_btc": "139.33002387",
+    "hash_rate": {
+        "kind": "difficulty_time",
+        "segments": [
+            {"difficulty": "126982285146989.3", "seconds": 1129604},
+            {"difficulty": "126411437451912.2", "seconds": 1308992},
+            {"difficulty": "116958512019762.1", "seconds": 153404},
+        ],
+    },
+}
+reward = run_capability("network_reward_rate", {"source": "block headers", "network": network, **clocks})
+assert reward["output"]["reward_btc"] == "13133.08002387"
+
+answer = run_capability(
+    "miner_equivalent_hash",
+    {
+        "source": "monthly update of the miner, and block headers",
+        "network": network,
+        "miner": "IREN",
+        **june,
+        "mined_btc": {"low": "619.5", "high": "620.5"},
+        "output_scope": "own_machines",
+        "payout": "unknown",
+        "reported": {"ehs": "41.1", "basis": "unknown"},
+        **clocks,
+    },
+)
+assert answer["output"]["equivalent_ehs"]["low"].startswith("40.9")
+
+back = run_capability(
+    "miner_expected_btc",
+    {
+        "source": "monthly update of the miner, and block headers",
+        "network": network,
+        "miner": "IREN",
+        **june,
+        "average_ehs": "41.1",
+        "hash_rate_basis": "operating_average",
+        "pool_fee_share": "0",
+        **clocks,
+    },
+)
+assert back["output"]["expected_btc"].startswith("621.48")
+```
+
+- Only the output of the miner's own machines is accepted. Hosted output, pool payments and totals are refused.
+- A rounded number is a range: 620 is 619.5 to 620.5.
+- Three ways to give the network's hash rate: `difficulty_time` (what a steady machine can expect), `difficulty_work` (work of the blocks that were found) and `reported_average` (a number that somebody published).
+- If the reported hash rate comes from production, the comparison is circular. The answer says so, or says that it is not known.
+- On 48 real miner-months the mean error is 0.47%. Read the limits in `evidence` first: the reports may use the same paid work.

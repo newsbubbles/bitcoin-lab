@@ -1,0 +1,726 @@
+{
+ "source": "https://mempool.space/api/v1",
+ "retrieved": "2026-12-30",
+ "months": {
+  "2024-05": {
+   "first_height": 841572,
+   "last_height": 845981,
+   "fees_sats": 100484952656,
+   "segments": [
+    {
+     "difficulty": "88104191118793.16",
+     "blocks": 1116,
+     "seconds": 730814
+    },
+    {
+     "difficulty": "83148355189239.77",
+     "blocks": 2016,
+     "seconds": 1192716
+    },
+    {
+     "difficulty": "84381461788831.34",
+     "blocks": 1278,
+     "seconds": 754870
+    }
+   ]
+  },
+  "2024-06": {
+   "first_height": 845982,
+   "last_height": 850160,
+   "fees_sats": 151120616563,
+   "segments": [
+    {
+     "difficulty": "84381461788831.34",
+     "blocks": 738,
+     "seconds": 464663
+    },
+    {
+     "difficulty": "83716654861184.52",
+     "blocks": 2016,
+     "seconds": 1211134
+    },
+    {
+     "difficulty": "83675262295059.9",
+     "blocks": 1425,
+     "seconds": 916203
+    }
+   ]
+  },
+  "2024-07": {
+   "first_height": 850161,
+   "last_height": 854872,
+   "fees_sats": 40112268994,
+   "segments": [
+    {
+     "difficulty": "83675262295059.9",
+     "blocks": 591,
+     "seconds": 357673
+    },
+    {
+     "difficulty": "79495195323031.48",
+     "blocks": 2016,
+     "seconds": 1172911
+    },
+    {
+     "difficulty": "82047728459932.75",
+     "blocks": 2016,
+     "seconds": 1094628
+    },
+    {
+     "difficulty": "90666502495565.78",
+     "blocks": 89,
+     "seconds": 53188
+    }
+   ]
+  },
+  "2024-08": {
+   "first_height": 854873,
+   "last_height": 859302,
+   "fees_sats": 34217917057,
+   "segments": [
+    {
+     "difficulty": "90666502495565.78",
+     "blocks": 1927,
+     "seconds": 1209561
+    },
+    {
+     "difficulty": "86871474313761.95",
+     "blocks": 2016,
+     "seconds": 1175554
+    },
+    {
+     "difficulty": "89471664776970.77",
+     "blocks": 487,
+     "seconds": 293285
+    }
+   ]
+  },
+  "2024-09": {
+   "first_height": 859303,
+   "last_height": 863565,
+   "fees_sats": 23119571486,
+   "segments": [
+    {
+     "difficulty": "89471664776970.77",
+     "blocks": 1529,
+     "seconds": 876357
+    },
+    {
+     "difficulty": "92671576265161.06",
+     "blocks": 2016,
+     "seconds": 1268071
+    },
+    {
+     "difficulty": "88404402370999.9",
+     "blocks": 718,
+     "seconds": 447572
+    }
+   ]
+  },
+  "2024-10": {
+   "first_height": 863566,
+   "last_height": 868326,
+   "fees_sats": 71861447762,
+   "segments": [
+    {
+     "difficulty": "88404402370999.9",
+     "blocks": 1298,
+     "seconds": 715599
+    },
+    {
+     "difficulty": "92049594548485.47",
+     "blocks": 2016,
+     "seconds": 1163902
+    },
+    {
+     "difficulty": "95672703408223.94",
+     "blocks": 1447,
+     "seconds": 798899
+    }
+   ]
+  },
+  "2024-11": {
+   "first_height": 868327,
+   "last_height": 872689,
+   "fees_sats": 43796516208,
+   "segments": [
+    {
+     "difficulty": "95672703408223.94",
+     "blocks": 569,
+     "seconds": 340088
+    },
+    {
+     "difficulty": "101646843652785.2",
+     "blocks": 2016,
+     "seconds": 1203244
+    },
+    {
+     "difficulty": "102289407543323.8",
+     "blocks": 1778,
+     "seconds": 1048668
+    }
+   ]
+  },
+  "2024-12": {
+   "first_height": 872690,
+   "last_height": 877258,
+   "fees_sats": 40144966722,
+   "segments": [
+    {
+     "difficulty": "102289407543323.8",
+     "blocks": 238,
+     "seconds": 142440
+    },
+    {
+     "difficulty": "103919634711492.2",
+     "blocks": 2016,
+     "seconds": 1159170
+    },
+    {
+     "difficulty": "108522647629298.2",
+     "blocks": 2016,
+     "seconds": 1196527
+    },
+    {
+     "difficulty": "109782075598905.2",
+     "blocks": 299,
+     "seconds": 180263
+    }
+   ]
+  },
+  "2025-01": {
+   "first_height": 877259,
+   "last_height": 881692,
+   "fees_sats": 20501995170,
+   "segments": [
+    {
+     "difficulty": "109782075598905.2",
+     "blocks": 1717,
+     "seconds": 1022511
+    },
+    {
+     "difficulty": "110451907374649.5",
+     "blocks": 2016,
+     "seconds": 1236062
+    },
+    {
+     "difficulty": "108105433845147.2",
+     "blocks": 701,
+     "seconds": 419827
+    }
+   ]
+  },
+  "2025-02": {
+   "first_height": 881693,
+   "last_height": 885783,
+   "fees_sats": 17386525177,
+   "segments": [
+    {
+     "difficulty": "108105433845147.2",
+     "blocks": 1315,
+     "seconds": 725587
+    },
+    {
+     "difficulty": "114167270716407.6",
+     "blocks": 2016,
+     "seconds": 1248991
+    },
+    {
+     "difficulty": "110568428300952.7",
+     "blocks": 760,
+     "seconds": 444622
+    }
+   ]
+  },
+  "2025-03": {
+   "first_height": 885784,
+   "last_height": 890324,
+   "fees_sats": 17724041058,
+   "segments": [
+    {
+     "difficulty": "110568428300952.7",
+     "blocks": 1256,
+     "seconds": 748726
+    },
+    {
+     "difficulty": "112149504190349.3",
+     "blocks": 2016,
+     "seconds": 1192616
+    },
+    {
+     "difficulty": "113757508810854",
+     "blocks": 1269,
+     "seconds": 737058
+    }
+   ]
+  },
+  "2025-04": {
+   "first_height": 890325,
+   "last_height": 894668,
+   "fees_sats": 18177489138,
+   "segments": [
+    {
+     "difficulty": "113757508810854",
+     "blocks": 747,
+     "seconds": 395426
+    },
+    {
+     "difficulty": "121507793131898.1",
+     "blocks": 2016,
+     "seconds": 1192991
+    },
+    {
+     "difficulty": "123234387977050.9",
+     "blocks": 1581,
+     "seconds": 1003583
+    }
+   ]
+  },
+  "2025-05": {
+   "first_height": 894669,
+   "last_height": 899296,
+   "fees_sats": 19545080077,
+   "segments": [
+    {
+     "difficulty": "123234387977050.9",
+     "blocks": 435,
+     "seconds": 248413
+    },
+    {
+     "difficulty": "119116256505723.5",
+     "blocks": 2016,
+     "seconds": 1184503
+    },
+    {
+     "difficulty": "121658450774825",
+     "blocks": 2016,
+     "seconds": 1159174
+    },
+    {
+     "difficulty": "126982285146989.3",
+     "blocks": 161,
+     "seconds": 86310
+    }
+   ]
+  },
+  "2025-06": {
+   "first_height": 899297,
+   "last_height": 903454,
+   "fees_sats": 14048203818,
+   "segments": [
+    {
+     "difficulty": "126982285146989.3",
+     "blocks": 1855,
+     "seconds": 1129604
+    },
+    {
+     "difficulty": "126411437451912.2",
+     "blocks": 2016,
+     "seconds": 1308992
+    },
+    {
+     "difficulty": "116958512019762.1",
+     "blocks": 287,
+     "seconds": 153404
+    }
+   ]
+  },
+  "2025-07": {
+   "first_height": 903455,
+   "last_height": 908028,
+   "fees_sats": 14403055122,
+   "segments": [
+    {
+     "difficulty": "116958512019762.1",
+     "blocks": 1729,
+     "seconds": 967354
+    },
+    {
+     "difficulty": "126271255279307",
+     "blocks": 2016,
+     "seconds": 1197235
+    },
+    {
+     "difficulty": "127620086886391.8",
+     "blocks": 829,
+     "seconds": 513811
+    }
+   ]
+  },
+  "2025-08": {
+   "first_height": 908029,
+   "last_height": 912616,
+   "fees_sats": 11536199002,
+   "segments": [
+    {
+     "difficulty": "127620086886391.8",
+     "blocks": 1187,
+     "seconds": 679986
+    },
+    {
+     "difficulty": "129435235580344.8",
+     "blocks": 2016,
+     "seconds": 1209292
+    },
+    {
+     "difficulty": "129699156960680.9",
+     "blocks": 1385,
+     "seconds": 789122
+    }
+   ]
+  },
+  "2025-09": {
+   "first_height": 912617,
+   "last_height": 917148,
+   "fees_sats": 12250576156,
+   "segments": [
+    {
+     "difficulty": "129699156960680.9",
+     "blocks": 631,
+     "seconds": 365590
+    },
+    {
+     "difficulty": "136039872848261.3",
+     "blocks": 2016,
+     "seconds": 1156458
+    },
+    {
+     "difficulty": "142342602928674.9",
+     "blocks": 1885,
+     "seconds": 1069952
+    }
+   ]
+  },
+  "2025-10": {
+   "first_height": 917149,
+   "last_height": 921682,
+   "fees_sats": 10006410080,
+   "segments": [
+    {
+     "difficulty": "142342602928674.9",
+     "blocks": 131,
+     "seconds": 71833
+    },
+    {
+     "difficulty": "150839487445890.5",
+     "blocks": 2016,
+     "seconds": 1246113
+    },
+    {
+     "difficulty": "146716052770107.5",
+     "blocks": 2016,
+     "seconds": 1138147
+    },
+    {
+     "difficulty": "155973032196071.9",
+     "blocks": 371,
+     "seconds": 222307
+    }
+   ]
+  },
+  "2025-11": {
+   "first_height": 921683,
+   "last_height": 925939,
+   "fees_sats": 9084871012,
+   "segments": [
+    {
+     "difficulty": "155973032196071.9",
+     "blocks": 1645,
+     "seconds": 1017030
+    },
+    {
+     "difficulty": "152271405447597.4",
+     "blocks": 2016,
+     "seconds": 1233978
+    },
+    {
+     "difficulty": "149301205959699.9",
+     "blocks": 596,
+     "seconds": 340992
+    }
+   ]
+  },
+  "2025-12": {
+   "first_height": 925940,
+   "last_height": 930340,
+   "fees_sats": 8508549682,
+   "segments": [
+    {
+     "difficulty": "149301205959699.9",
+     "blocks": 1420,
+     "seconds": 877662
+    },
+    {
+     "difficulty": "148195306640204.7",
+     "blocks": 2016,
+     "seconds": 1209624
+    },
+    {
+     "difficulty": "148258433855481.3",
+     "blocks": 965,
+     "seconds": 591114
+    }
+   ]
+  },
+  "2026-01": {
+   "first_height": 930341,
+   "last_height": 934541,
+   "fees_sats": 7995829932,
+   "segments": [
+    {
+     "difficulty": "148258433855481.3",
+     "blocks": 1051,
+     "seconds": 633943
+    },
+    {
+     "difficulty": "146472570619930.8",
+     "blocks": 2016,
+     "seconds": 1250739
+    },
+    {
+     "difficulty": "141668107417558.2",
+     "blocks": 1134,
+     "seconds": 793718
+    }
+   ]
+  },
+  "2026-02": {
+   "first_height": 934542,
+   "last_height": 938780,
+   "fees_sats": 8062189964,
+   "segments": [
+    {
+     "difficulty": "141668107417558.2",
+     "blocks": 882,
+     "seconds": 568605
+    },
+    {
+     "difficulty": "125864590119494.3",
+     "blocks": 2016,
+     "seconds": 1054670
+    },
+    {
+     "difficulty": "144398401518100.9",
+     "blocks": 1341,
+     "seconds": 795925
+    }
+   ]
+  },
+  "2026-03": {
+   "first_height": 938781,
+   "last_height": 943129,
+   "fees_sats": 8049514176,
+   "segments": [
+    {
+     "difficulty": "144398401518100.9",
+     "blocks": 675,
+     "seconds": 408527
+    },
+    {
+     "difficulty": "145042165424853.3",
+     "blocks": 2016,
+     "seconds": 1311932
+    },
+    {
+     "difficulty": "133793147307542.8",
+     "blocks": 1658,
+     "seconds": 957941
+    }
+   ]
+  },
+  "2026-04": {
+   "first_height": 943130,
+   "last_height": 947348,
+   "fees_sats": 7451703066,
+   "segments": [
+    {
+     "difficulty": "133793147307542.8",
+     "blocks": 358,
+     "seconds": 206920
+    },
+    {
+     "difficulty": "138966872071213.2",
+     "blocks": 2016,
+     "seconds": 1240017
+    },
+    {
+     "difficulty": "135594876535256.6",
+     "blocks": 1845,
+     "seconds": 1145063
+    }
+   ]
+  },
+  "2026-05": {
+   "first_height": 947349,
+   "last_height": 951913,
+   "fees_sats": 8905662260,
+   "segments": [
+    {
+     "difficulty": "135594876535256.6",
+     "blocks": 171,
+     "seconds": 94005
+    },
+    {
+     "difficulty": "132472011079030.5",
+     "blocks": 2016,
+     "seconds": 1173279
+    },
+    {
+     "difficulty": "136607070854775.1",
+     "blocks": 2016,
+     "seconds": 1189702
+    },
+    {
+     "difficulty": "138955357012247.3",
+     "blocks": 362,
+     "seconds": 221414
+    }
+   ]
+  },
+  "2026-06": {
+   "first_height": 951914,
+   "last_height": 956140,
+   "fees_sats": 9933060788,
+   "segments": [
+    {
+     "difficulty": "138955357012247.3",
+     "blocks": 1654,
+     "seconds": 1124637
+    },
+    {
+     "difficulty": "124932866006548.2",
+     "blocks": 2016,
+     "seconds": 1128970
+    },
+    {
+     "difficulty": "133869853540305.4",
+     "blocks": 557,
+     "seconds": 338393
+    }
+   ]
+  },
+  "2026-07": {
+   "first_height": 956141,
+   "last_height": 960481,
+   "fees_sats": 9537308292,
+   "segments": [
+    {
+     "difficulty": "133869853540305.4",
+     "blocks": 1459,
+     "seconds": 936551
+    },
+    {
+     "difficulty": "127170500429035.2",
+     "blocks": 2016,
+     "seconds": 1219315
+    },
+    {
+     "difficulty": "126231507121868.2",
+     "blocks": 866,
+     "seconds": 522534
+    }
+   ]
+  },
+  "2026-08": {
+   "first_height": 960482,
+   "last_height": 964957,
+   "fees_sats": 9958272416,
+   "segments": [
+    {
+     "difficulty": "126231507121868.2",
+     "blocks": 1150,
+     "seconds": 675355
+    },
+    {
+     "difficulty": "127479855693691.4",
+     "blocks": 2016,
+     "seconds": 1228372
+    },
+    {
+     "difficulty": "125807076547197.5",
+     "blocks": 1310,
+     "seconds": 774673
+    }
+   ]
+  },
+  "2026-09": {
+   "first_height": 964958,
+   "last_height": 969369,
+   "fees_sats": 8824266370,
+   "segments": [
+    {
+     "difficulty": "125807076547197.5",
+     "blocks": 706,
+     "seconds": 419567
+    },
+    {
+     "difficulty": "127450789715843.1",
+     "blocks": 2016,
+     "seconds": 1161378
+    },
+    {
+     "difficulty": "132757073449487.5",
+     "blocks": 1690,
+     "seconds": 1011055
+    }
+   ]
+  },
+  "2026-10": {
+   "first_height": 969370,
+   "last_height": 974043,
+   "fees_sats": 8409782986,
+   "segments": [
+    {
+     "difficulty": "132757073449487.5",
+     "blocks": 326,
+     "seconds": 198996
+    },
+    {
+     "difficulty": "132716002350731.3",
+     "blocks": 2016,
+     "seconds": 1142455
+    },
+    {
+     "difficulty": "140577680051919.6",
+     "blocks": 2016,
+     "seconds": 1147047
+    },
+    {
+     "difficulty": "148364561003867.4",
+     "blocks": 316,
+     "seconds": 189902
+    }
+   ]
+  },
+  "2026-11": {
+   "first_height": 974044,
+   "last_height": 978255,
+   "fees_sats": 9026921582,
+   "segments": [
+    {
+     "difficulty": "148364561003867.4",
+     "blocks": 1700,
+     "seconds": 1141370
+    },
+    {
+     "difficulty": "134823837323272.7",
+     "blocks": 2016,
+     "seconds": 1124070
+    },
+    {
+     "difficulty": "145088938867954.3",
+     "blocks": 496,
+     "seconds": 326560
+    }
+   ]
+  }
+ },
+ "exact": {
+  "month": "2025-06",
+  "first_height": 899297,
+  "last_height": 903454,
+  "blocks": 4158,
+  "fees_sats": 13933002387,
+  "claimed_reward_sats": 1313308002387
+ }
+}

@@ -16,7 +16,7 @@ Ready for review. The original stays the reference until its owner accepts this 
 | Command line, HTTP and MCP | Match the original's 34 frozen exchanges |
 | Property tests, CI on Linux, Windows and macOS | Done |
 | Fixes for the original's defects | None made. They wait for the owner's decision. |
-| Calculations on real records (funds; more to come) | Apart from the 18 operations, each with its own evidence. See [the guide](docs/operations/capabilities.md) |
+| Calculations on real records (funds, miners; more to come) | Apart from the 18 operations, each with its own evidence. See [the guide](docs/operations/capabilities.md) |
 | An outside world that uses the Lab | Version 1, in its own repository: [bitcoin-lab-world](https://github.com/newsbubbles/bitcoin-lab-world) |
 
 ## Where to start a review

@@ -43,5 +43,96 @@
       "The check is retrospective. The fixture has filing days, but the calls do not use them as the day when each fact was first known.",
       "The research totals for 12 funds are not reproduced: neither net capital of +864.251 million dollars nor the cash range. Ten funds give +892.056 million. For BTCO and BTCW the facts service has only a cash flow, which is not capital."
     ]
+  },
+  "network_reward_rate": {
+    "status": "checked",
+    "checks": [
+      {
+        "what": "Subsidy plus fees equals what the miners claimed in the blocks",
+        "sample": "June 2025, all 4,158 blocks from 899297 to 903454",
+        "result": "Exact: 1,313,308,002,387 satoshis"
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Block heights, difficulty and fees from the mempool.space service",
+        "url": "https://mempool.space/api/v1",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/bitcoin_months.json"
+      }
+    ],
+    "limits": [
+      "The network's hash rate cannot be observed. Difficulty and time give what a steady machine can expect, not a measurement."
+    ]
+  },
+  "miner_equivalent_hash": {
+    "status": "checked",
+    "checks": [
+      {
+        "what": "Equivalent hash rate from a miner's output, against the average operating hash rate that the miner reports",
+        "sample": "48 miner-months of 4 miners, 2024-05 to 2026-09. Nothing was fitted and no month was left out",
+        "result": "Mean absolute error 0.47%, median below 0.15%. IREN 0.24% (16), Riot 1.19% (13), CleanSpark 0.12% (16), HIVE 0.43% (3). No refusals"
+      },
+      {
+        "what": "The same against a simple rival: deployed capacity at the end of the month",
+        "sample": "Riot, 13 months",
+        "result": "1.19% against 25.83%"
+      },
+      {
+        "what": "The largest miss",
+        "sample": "Riot, 2024-06",
+        "result": "-10.9%. The reason is not known, and the month stays in the numbers"
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Block heights, difficulty and fees from the mempool.space service",
+        "url": "https://mempool.space/api/v1",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/bitcoin_months.json"
+      },
+      {
+        "publisher": "Monthly updates of IREN, Riot Platforms, CleanSpark and HIVE; each row has its page",
+        "url": "https://github.com/newsbubbles/bitcoin-lab/blob/main/tests/capabilities/fixtures/miner_months.json",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/miner_months.json"
+      }
+    ],
+    "limits": [
+      "No report says how the average operating hash rate was measured. In 34 of 48 months it agrees with the calculation to the last printed digit. That is close enough to suspect that the reports use paid work, not machines. If so, the comparison is partly circular, and the error against real machines is not known.",
+      "The report does not always say if hosted machines or pool payments are inside. The checks take all output as the miner's own.",
+      "Large listed miners, 2024 to 2026. Nothing is known about small miners, private pools or other years.",
+      "The fees of a month are averages of the block service times the number of blocks. For the one month that we also read block by block, this moves the reward by less than 0.01%."
+    ]
+  },
+  "miner_expected_btc": {
+    "status": "checked",
+    "checks": [
+      {
+        "what": "The same comparison in the other direction: coins expected from the reported average",
+        "sample": "IREN, June 2025",
+        "result": "Expected 621.5 BTC, reported 620. The errors of the other months are those of miner_equivalent_hash"
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Block heights, difficulty and fees from the mempool.space service",
+        "url": "https://mempool.space/api/v1",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/bitcoin_months.json"
+      },
+      {
+        "publisher": "Monthly updates of IREN, Riot Platforms, CleanSpark and HIVE; each row has its page",
+        "url": "https://github.com/newsbubbles/bitcoin-lab/blob/main/tests/capabilities/fixtures/miner_months.json",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/miner_months.json"
+      }
+    ],
+    "limits": [
+      "No report says how the average operating hash rate was measured. In 34 of 48 months it agrees with the calculation to the last printed digit. That is close enough to suspect that the reports use paid work, not machines. If so, the comparison is partly circular, and the error against real machines is not known.",
+      "The report does not always say if hosted machines or pool payments are inside. The checks take all output as the miner's own.",
+      "Large listed miners, 2024 to 2026. Nothing is known about small miners, private pools or other years.",
+      "The fees of a month are averages of the block service times the number of blocks. For the one month that we also read block by block, this moves the reward by less than 0.01%."
+    ]
   }
 }
