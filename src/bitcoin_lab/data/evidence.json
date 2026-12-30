@@ -459,7 +459,7 @@
         "result": "Mean errors of 5.6%, 3.8% and 1.9%. The simple rival had 5.7%, 4.9% and 1.7%. The answer held the truth in only the 10 hours in which nothing happened"
       },
       {
-        "what": "A ledger that calculates its own interest to the end. It learned the rate at target from the first six accruals and then got only what users did, and when",
+        "what": "A ledger that calculates its own interest to the end. It learned the rate at target from the first six accruals, whose events state the average rate and the interest, and then got only what users did, and when",
         "sample": "The three busy markets: 482, 320 and 119 accruals in a row",
         "result": "All totals and the rate at target at the end equal what a second node reports, to the last unit. The rival that keeps the last rate has -41.2%, -39.8% and -2.5% of the interest wrong. A rate at target that is wrong by one part in a million was refused (tried on FXRP)"
       }

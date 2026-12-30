@@ -371,6 +371,6 @@ assert after["output"]["interest"] == "26276481"
 
 The answer of one calculation can be the input of the next. `tests/capabilities/test_compositions.py` does this on real records.
 
-- **Morpho: ledger, hidden rate, interest, next ledger.** The ledger learns the hidden rate from six accruals. Then it gets only what users did, and when, and calculates 482, 320 and 119 later accruals itself. The end states agree with a second node to the last unit. What users will do is given and not forecast.
+- **Morpho: ledger, hidden rate, interest, next ledger.** The ledger learns the hidden rate from six accruals, whose events state the average rate and the interest. Then it gets only what users did, and when, and calculates 482, 320 and 119 later accruals itself. The end states agree with a second node to the last unit. What users will do is given and not forecast.
 - **Company loan: interest, hidden dates, debt, pledged coins, cash.** The levels in the contract give 185.7 and 189.0 coins for two moves that the company reported as 186 and 189. The time for a top-up is not in the filing, so `top_up_is_due` stays null.
 - **Funds: route, cash, coins.** With the routes of nine funds, cash of twelve funds is between -8.89 and -3.83 billion dollars, although creations exceeded redemptions. Three known routes can be enough for the direction. GBTC, BRRR and BTC stay open.
