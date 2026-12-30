@@ -9,12 +9,20 @@ from typing import Any, Final
 from urllib.parse import urlsplit
 
 from bitcoin_lab.adapters import mcp
-from bitcoin_lab.adapters.service import MAX_REQUEST_CHARACTERS, Service, read_json
+from bitcoin_lab.adapters.service import (
+    MAX_REQUEST_CHARACTERS,
+    CapabilityService,
+    Service,
+    Tools,
+    read_json,
+)
 from bitcoin_lab.compat.text import dumps
 from bitcoin_lab.domain.errors import error_dict
 
 HOST: Final = "127.0.0.1"
 DEFAULT_PORT: Final = 8787
+CAPABILITIES: Final = "/api/v1/capabilities"
+"""GET lists them, POST to a name runs one, and ``/mcp`` below it is their own MCP endpoint."""
 READ_ROUTES: Mapping[str, str] = {
     "/api/v1/describe": "describe_model",
     "/api/v1/invariants": "check_invariants",
@@ -51,12 +59,23 @@ def _json(value: object, status: int = 200, headers: Mapping[str, str] | None = 
     return Response(status, dumps(value), {**base, **(headers or {})})
 
 
-def _mcp(service: Service, method: str, body: str) -> Response:
+def _mcp(service: Tools, method: str, body: str) -> Response:
     if method != "POST":
         headers = {"content-type": "text/plain;charset=UTF-8", "allow": "POST"}
         return Response(405, "MCP endpoint expects JSON-RPC POST", headers)
-    reply = mcp.answer(service, read_json(body))
+    reply = mcp.answer(service, service.read(body))
     return Response(202) if reply is None else _json(reply)
+
+
+def _capability(tools: CapabilityService, method: str, name: str, body: str) -> Response:
+    if name == "mcp":
+        return _mcp(tools, method, body)
+    if method != ("POST" if name else "GET"):
+        return _json({"error": "Method not allowed"}, 405)
+    if not name:
+        return _json(tools.catalog())
+    result, receipt = tools.invoke(name, tools.read(body))
+    return _json(result, headers={"x-lab-received-at": receipt["received_at"]})
 
 
 def respond(service: Service, method: str, target: str, body: str = "") -> Response:
@@ -65,6 +84,9 @@ def respond(service: Service, method: str, target: str, body: str = "") -> Respo
     try:
         if path == "/mcp":
             return _mcp(service, method, body)
+        if path == CAPABILITIES or path.startswith(CAPABILITIES + "/"):
+            tools = CapabilityService(service.clock, service.log)
+            return _capability(tools, method, path[len(CAPABILITIES) + 1 :], body)
         name = READ_ROUTES.get(path) or WRITE_ROUTES.get(path)
         if name is None:
             return _json({"error": "Not found"}, 404)

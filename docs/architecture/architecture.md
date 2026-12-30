@@ -11,8 +11,9 @@ The package is a set of pure functions with thin adapters around them. Lower lay
 | `relationships` | Expression language, evaluation, inversion, composition, fitting | `domain`, `compat` |
 | `research` | Scenarios, experiments, signals, forecasts, paper accounts | all above |
 | `operations` | Schemas, registry, `execute_operation` | all above |
+| `capabilities` | Exact calculations on real records, apart from the engine and the operations. See [the guide](../operations/capabilities.md) | `domain`, `compat`, `data` |
 | `receipts` | Content digests and deterministic receipts | `engine`, `domain`, `compat` |
-| `adapters` | Command line, HTTP, MCP | `operations`, `receipts` |
+| `adapters` | Command line, HTTP, MCP | `operations`, `capabilities`, `receipts` |
 
 Clocks, files, sockets and logging exist only in `adapters`.
 

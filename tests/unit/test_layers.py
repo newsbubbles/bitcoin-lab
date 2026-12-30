@@ -15,7 +15,8 @@ ALLOWED = {
     "research": {"relationships", "engine", "domain", "compat"},
     "operations": {"research", "relationships", "engine", "domain", "compat", "data"},
     "receipts": {"engine", "domain", "compat"},
-    "adapters": {"operations", "receipts", "domain", "compat"},
+    "capabilities": {"domain", "compat", "data"},
+    "adapters": {"operations", "receipts", "capabilities", "domain", "compat"},
 }
 IMPURE = {"os", "sys", "time", "socket", "http", "urllib", "random", "secrets", "subprocess", "threading"}
 IMPURE |= {"logging", "pathlib", "asyncio", "uuid", "tempfile", "io", "shutil"}

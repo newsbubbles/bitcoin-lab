@@ -22,6 +22,10 @@ A refused request prints a structured error on standard error, and the exit code
 {"mcpServers": {"bitcoin-lab": {"command": "uvx", "args": ["--from", "git+https://github.com/newsbubbles/bitcoin-lab", "bitcoin-lab", "mcp"]}}}
 ```
 
+## Calculations on real records
+
+`bitcoin-lab capabilities` lists calculations on filings, blocks and contract events. They have their own list, routes and MCP endpoint, so the 18 operations stay as they are. See [the guide](capabilities.md).
+
 ## Limits and speed
 
 | Limit | Value |

@@ -1,0 +1,34 @@
+{
+  "fund_cash_route": {
+    "status": "checked",
+    "checks": [
+      {
+        "what": "The separately reported financing cash flow lies in the range when nothing about the in-kind part is given",
+        "sample": "20 fund-periods of 7 US spot bitcoin funds, 2025-01-01 to 2026-09-30",
+        "result": "20 of 20. The ranges are wide: this shows that the bounds hold, not that they are sharp"
+      },
+      {
+        "what": "Gross creations less creations in kind equal the separately reported cash creations",
+        "sample": "IBIT, 4 periods",
+        "result": "Exact in 2 periods, 989 dollars apart in 1, and 28,437,344 dollars apart at 2026-09-30, where the fund owed 28,436,623 dollars for coins not yet settled"
+      },
+      {
+        "what": "The settlement clock closes the gap to the reported cash flow",
+        "sample": "EZBC, 2025-04-01 to 2025-12-31",
+        "result": "Exact after the 5,050,812 dollars that were not yet settled"
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "US Securities and Exchange Commission, company facts from issuer filings",
+        "url": "https://data.sec.gov/api/xbrl/companyfacts/",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/funds_sec_facts.json"
+      }
+    ],
+    "limits": [
+      "Only the numbers that issuers tag with standard names were read. In-kind redemptions were not among them.",
+      "The research total of +864.251 million dollars for 12 funds was not reproduced. This route gives +870.141 million, with cash flows in place of capital for BTCO and BTCW."
+    ]
+  }
+}

@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from decimal import Decimal
 from typing import Any, BinaryIO
 
-from bitcoin_lab.adapters.service import Service, read_json
+from bitcoin_lab.adapters.service import Tools
 from bitcoin_lab.compat.text import dumps
 from bitcoin_lab.domain.errors import LabError, error_dict
 from bitcoin_lab.domain.parameters import MODEL_VERSION
-from bitcoin_lab.operations import list_operations
 
 PROTOCOL_VERSION = "2026-07-28"
 SERVER = {"name": "bitcoin-systems-lab", "version": MODEL_VERSION}
@@ -20,7 +20,7 @@ def _member(value: object, name: str) -> Any:
     return value.get(name) if isinstance(value, Mapping) else None
 
 
-def _call_tool(service: Service, params: object) -> dict[str, Any]:
+def _call_tool(service: Tools, params: object) -> dict[str, Any]:
     try:
         arguments = _member(params, "arguments")
         result, receipt = service.invoke(_member(params, "name"), {} if arguments is None else arguments)
@@ -39,7 +39,7 @@ def _call_tool(service: Service, params: object) -> dict[str, Any]:
     }
 
 
-def answer(service: Service, message: object) -> dict[str, Any] | None:
+def answer(service: Tools, message: object) -> dict[str, Any] | None:
     """Answer one JSON-RPC message. None means that there is nothing to send back."""
     if message is None:
         raise LabError(
@@ -47,7 +47,8 @@ def answer(service: Service, message: object) -> dict[str, Any] | None:
         )
     head: dict[str, Any] = {"jsonrpc": "2.0"}
     if isinstance(message, Mapping) and "id" in message:
-        head["id"] = message["id"]
+        number = message["id"]
+        head["id"] = float(number) if isinstance(number, Decimal) else number
     params = _member(message, "params")
     result: dict[str, Any]
     match _member(message, "method"):
@@ -64,7 +65,7 @@ def answer(service: Service, message: object) -> dict[str, Any] | None:
         case "ping":
             result = {}
         case "tools/list":
-            result = {"tools": list_operations()}
+            result = {"tools": service.catalog()}
         case "tools/call":
             result = _call_tool(service, params)
         case _:
@@ -74,9 +75,9 @@ def answer(service: Service, message: object) -> dict[str, Any] | None:
     return {**head, "result": result}
 
 
-def _answer_line(service: Service, line: bytes) -> dict[str, Any] | None:
+def _answer_line(service: Tools, line: bytes) -> dict[str, Any] | None:
     try:
-        message = read_json(line.decode("utf-8", "replace").strip())
+        message = service.read(line.decode("utf-8", "replace").strip())
         reply = answer(service, message)
     except Exception as error:
         failure = {"code": -32700, "message": str(error), "data": error_dict(error)}
@@ -84,7 +85,7 @@ def _answer_line(service: Service, line: bytes) -> dict[str, Any] | None:
     return reply if reply and "id" in reply else None
 
 
-def serve_stdio(service: Service, source: BinaryIO, target: BinaryIO) -> None:
+def serve_stdio(service: Tools, source: BinaryIO, target: BinaryIO) -> None:
     """One JSON message per line until the input closes. Notifications get no answer."""
     for line in source:
         if line.strip():

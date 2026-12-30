@@ -1,0 +1,1708 @@
+{
+ "source": "US Securities and Exchange Commission, company facts from the issuers' own filings",
+ "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK{:010d}.json",
+ "retrieved": "2026-12-30",
+ "currency": "USD",
+ "funds": {
+  "IBIT": {
+   "cik": 1980994,
+   "facts": [
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 19907780029,
+     "filed": "2026-02-27",
+     "accession": "0001437749-26-006058"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": -3317933672,
+     "filed": "2026-05-07",
+     "accession": "0001437749-26-015538"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": -5659332940,
+     "filed": "2026-08-06",
+     "accession": "0001437749-26-026004"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": -4507921307,
+     "filed": "2026-11-06",
+     "accession": "0001437749-26-035539"
+    },
+    {
+     "concept": "PayableCommonStockRedeemed",
+     "start": null,
+     "end": "2025-12-31",
+     "value": 0,
+     "filed": "2026-08-06",
+     "accession": "0001437749-26-026004"
+    },
+    {
+     "concept": "PayableCommonStockRedeemed",
+     "start": null,
+     "end": "2026-06-30",
+     "value": 50456062,
+     "filed": "2026-08-06",
+     "accession": "0001437749-26-026004"
+    },
+    {
+     "concept": "PayableInvestmentPurchase",
+     "start": null,
+     "end": "2025-12-31",
+     "value": 0,
+     "filed": "2026-11-06",
+     "accession": "0001437749-26-035539"
+    },
+    {
+     "concept": "PayableInvestmentPurchase",
+     "start": null,
+     "end": "2026-09-30",
+     "value": 28436623,
+     "filed": "2026-11-06",
+     "accession": "0001437749-26-035539"
+    },
+    {
+     "concept": "ProceedsFromOtherEquity",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 31813175850,
+     "filed": "2026-02-27",
+     "accession": "0001437749-26-006058"
+    },
+    {
+     "concept": "ProceedsFromOtherEquity",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 1687730173,
+     "filed": "2026-05-07",
+     "accession": "0001437749-26-015538"
+    },
+    {
+     "concept": "ProceedsFromOtherEquity",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 2682520606,
+     "filed": "2026-08-06",
+     "accession": "0001437749-26-026004"
+    },
+    {
+     "concept": "ProceedsFromOtherEquity",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 4517577150,
+     "filed": "2026-11-06",
+     "accession": "0001437749-26-035539"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2025-12-31",
+     "value": 0,
+     "filed": "2026-02-27",
+     "accession": "0001437749-26-006058"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2026-06-30",
+     "value": 50456653,
+     "filed": "2026-08-06",
+     "accession": "0001437749-26-026004"
+    },
+    {
+     "concept": "StockIssued1",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 5764499490,
+     "filed": "2026-02-27",
+     "accession": "0001437749-26-006058"
+    },
+    {
+     "concept": "StockIssued1",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 6071258270,
+     "filed": "2026-05-07",
+     "accession": "0001437749-26-015538"
+    },
+    {
+     "concept": "StockIssued1",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 9362376537,
+     "filed": "2026-08-06",
+     "accession": "0001437749-26-026004"
+    },
+    {
+     "concept": "StockIssued1",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 15295736223,
+     "filed": "2026-11-06",
+     "accession": "0001437749-26-035539"
+    },
+    {
+     "concept": "StockIssued1",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 3291118267,
+     "filed": "2026-08-06",
+     "accession": "0001437749-26-026004"
+    },
+    {
+     "concept": "StockIssued1",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 5933359686,
+     "filed": "2026-11-06",
+     "accession": "0001437749-26-035539"
+    },
+    {
+     "concept": "TemporaryEquityIssuePeriodIncreaseOrDecrease",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 24850275682,
+     "filed": "2026-02-27",
+     "accession": "0001437749-26-006058"
+    },
+    {
+     "concept": "TemporaryEquityIssuePeriodIncreaseOrDecrease",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 1112018777,
+     "filed": "2026-05-07",
+     "accession": "0001437749-26-015538"
+    },
+    {
+     "concept": "TemporaryEquityIssuePeriodIncreaseOrDecrease",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": -2950586623,
+     "filed": "2026-08-06",
+     "accession": "0001437749-26-026004"
+    },
+    {
+     "concept": "TemporaryEquityIssuePeriodIncreaseOrDecrease",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 5125375731,
+     "filed": "2026-11-06",
+     "accession": "0001437749-26-035539"
+    },
+    {
+     "concept": "TemporaryEquityStockIssuedDuringPeriodValueNewIssues",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 37577675340,
+     "filed": "2026-02-27",
+     "accession": "0001437749-26-006058"
+    },
+    {
+     "concept": "TemporaryEquityStockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 7758988443,
+     "filed": "2026-05-07",
+     "accession": "0001437749-26-015538"
+    },
+    {
+     "concept": "TemporaryEquityStockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 4285909689,
+     "filed": "2026-08-06",
+     "accession": "0001437749-26-026004"
+    },
+    {
+     "concept": "TemporaryEquityStockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 7796852585,
+     "filed": "2026-11-06",
+     "accession": "0001437749-26-035539"
+    }
+   ]
+  },
+  "FBTC": {
+   "cik": 1852317,
+   "facts": [
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 127755000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071484"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": -1247515000,
+     "filed": "2026-05-06",
+     "accession": "0001193125-26-208428"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": -1661948000,
+     "filed": "2026-08-06",
+     "accession": "0001193125-26-337679"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": -1002265000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451451"
+    },
+    {
+     "concept": "PayableCommonStockRedeemed",
+     "start": null,
+     "end": "2025-12-31",
+     "value": 66584000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071484"
+    },
+    {
+     "concept": "PayableCommonStockRedeemed",
+     "start": null,
+     "end": "2026-03-31",
+     "value": 0,
+     "filed": "2026-05-06",
+     "accession": "0001193125-26-208428"
+    },
+    {
+     "concept": "PayableCommonStockRedeemed",
+     "start": null,
+     "end": "2026-06-30",
+     "value": 10196000,
+     "filed": "2026-08-06",
+     "accession": "0001193125-26-337679"
+    },
+    {
+     "concept": "PayableCommonStockRedeemed",
+     "start": null,
+     "end": "2026-09-30",
+     "value": 131042000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451451"
+    },
+    {
+     "concept": "PayableInvestmentPurchase",
+     "start": null,
+     "end": "2025-12-31",
+     "value": 0,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071484"
+    },
+    {
+     "concept": "PayableInvestmentPurchase",
+     "start": null,
+     "end": "2026-03-31",
+     "value": 16244000,
+     "filed": "2026-05-06",
+     "accession": "0001193125-26-208428"
+    },
+    {
+     "concept": "PayableInvestmentPurchase",
+     "start": null,
+     "end": "2026-09-30",
+     "value": 5460000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451451"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2025-12-31",
+     "value": 0,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071484"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2026-03-31",
+     "value": 16244000,
+     "filed": "2026-05-06",
+     "accession": "0001193125-26-208428"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2026-06-30",
+     "value": 10196000,
+     "filed": "2026-08-06",
+     "accession": "0001193125-26-337679"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2026-09-30",
+     "value": 5460000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451451"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 10575495000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071484"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 1994466000,
+     "filed": "2026-05-06",
+     "accession": "0001193125-26-208428"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 3338248000,
+     "filed": "2026-08-06",
+     "accession": "0001193125-26-337679"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 5589285000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451451"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 1343782000,
+     "filed": "2026-08-06",
+     "accession": "0001193125-26-337679"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 2251037000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451451"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 10167780000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071484"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 3077278000,
+     "filed": "2026-05-06",
+     "accession": "0001193125-26-208428"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 5324168000,
+     "filed": "2026-08-06",
+     "accession": "0001193125-26-337679"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 6776983000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451451"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 2246890000,
+     "filed": "2026-08-06",
+     "accession": "0001193125-26-337679"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 1452815000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451451"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": -1178136000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071484"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": -4820704000,
+     "filed": "2026-05-06",
+     "accession": "0001193125-26-208428"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": -7332151000,
+     "filed": "2026-08-06",
+     "accession": "0001193125-26-337679"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": -2308778000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451451"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": -2511447000,
+     "filed": "2026-08-06",
+     "accession": "0001193125-26-337679"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 5023373000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451451"
+    }
+   ]
+  },
+  "ARKB": {
+   "cik": 1869699,
+   "facts": [
+    {
+     "concept": "PayableInvestmentPurchase",
+     "start": null,
+     "end": "2026-03-31",
+     "value": 1125000,
+     "filed": "2026-05-08",
+     "accession": "0001213900-26-053859"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2025-12-31",
+     "value": 76534000,
+     "filed": "2026-03-02",
+     "accession": "0001213900-26-021831"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 5811509000,
+     "filed": "2026-03-02",
+     "accession": "0001213900-26-021831"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 505516000,
+     "filed": "2026-05-08",
+     "accession": "0001213900-26-053859"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 1413921000,
+     "filed": "2026-08-06",
+     "accession": "0001213900-26-086191"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 2322894000,
+     "filed": "2026-11-06",
+     "accession": "0001213900-26-116875"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 908351000,
+     "filed": "2026-08-06",
+     "accession": "0001213900-26-086191"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 908973000,
+     "filed": "2026-11-06",
+     "accession": "0001213900-26-116875"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": -824661000,
+     "filed": "2026-03-02",
+     "accession": "0001213900-26-021831"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": -424506000,
+     "filed": "2026-08-06",
+     "accession": "0001213900-26-086191"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": -225072000,
+     "filed": "2026-11-06",
+     "accession": "0001213900-26-116875"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": -224695000,
+     "filed": "2026-08-06",
+     "accession": "0001213900-26-086191"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 199434000,
+     "filed": "2026-11-06",
+     "accession": "0001213900-26-116875"
+    }
+   ]
+  },
+  "BITB": {
+   "cik": 1763415,
+   "facts": [
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": -39056000,
+     "filed": "2026-03-02",
+     "accession": "0001193125-26-085335"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": -112977000,
+     "filed": "2026-05-06",
+     "accession": "0001193125-26-209293"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": -182974000,
+     "filed": "2026-08-07",
+     "accession": "0001193125-26-340183"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": -125113000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451777"
+    },
+    {
+     "concept": "PartnersCapitalAccountRedemptions",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 2470492000,
+     "filed": "2026-03-02",
+     "accession": "0001193125-26-085335"
+    },
+    {
+     "concept": "PartnersCapitalAccountRedemptions",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 622643000,
+     "filed": "2026-05-06",
+     "accession": "0001193125-26-209293"
+    },
+    {
+     "concept": "PartnersCapitalAccountRedemptions",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 899667000,
+     "filed": "2026-08-07",
+     "accession": "0001193125-26-340183"
+    },
+    {
+     "concept": "PartnersCapitalAccountRedemptions",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 1103210000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451777"
+    },
+    {
+     "concept": "PartnersCapitalAccountRedemptions",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 277024000,
+     "filed": "2026-08-07",
+     "accession": "0001193125-26-340183"
+    },
+    {
+     "concept": "PartnersCapitalAccountRedemptions",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 203543000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451777"
+    },
+    {
+     "concept": "PartnersCapitalAccountSaleOfUnits",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 2419885000,
+     "filed": "2026-03-02",
+     "accession": "0001193125-26-085335"
+    },
+    {
+     "concept": "PartnersCapitalAccountSaleOfUnits",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 573319000,
+     "filed": "2026-05-06",
+     "accession": "0001193125-26-209293"
+    },
+    {
+     "concept": "PartnersCapitalAccountSaleOfUnits",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 755278000,
+     "filed": "2026-08-07",
+     "accession": "0001193125-26-340183"
+    },
+    {
+     "concept": "PartnersCapitalAccountSaleOfUnits",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 1081218000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451777"
+    },
+    {
+     "concept": "PartnersCapitalAccountSaleOfUnits",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 181959000,
+     "filed": "2026-08-07",
+     "accession": "0001193125-26-340183"
+    },
+    {
+     "concept": "PartnersCapitalAccountSaleOfUnits",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 325940000,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451777"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 87544,
+     "filed": "2026-03-02",
+     "accession": "0001193125-26-085335"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 67805.29,
+     "filed": "2026-05-06",
+     "accession": "0001193125-26-209293"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 58716.53,
+     "filed": "2026-08-07",
+     "accession": "0001193125-26-340183"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 83556.83,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-451777"
+    }
+   ]
+  },
+  "GBTC": {
+   "cik": 1588489,
+   "facts": [
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": -3698789000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071956"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 629441000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071956"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 224028000,
+     "filed": "2026-05-05",
+     "accession": "0001193125-26-206329"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 263348000,
+     "filed": "2026-08-04",
+     "accession": "0001588489-26-000005"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 303567000,
+     "filed": "2026-11-05",
+     "accession": "0001588489-26-000007"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 39320000,
+     "filed": "2026-08-04",
+     "accession": "0001588489-26-000005"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 40219000,
+     "filed": "2026-11-05",
+     "accession": "0001588489-26-000007"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 4320701000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071956"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 1048617000,
+     "filed": "2026-05-05",
+     "accession": "0001193125-26-206329"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 2185553000,
+     "filed": "2026-08-04",
+     "accession": "0001588489-26-000005"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 2982639000,
+     "filed": "2026-11-05",
+     "accession": "0001588489-26-000007"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 1136936000,
+     "filed": "2026-08-04",
+     "accession": "0001588489-26-000005"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 797086000,
+     "filed": "2026-11-05",
+     "accession": "0001588489-26-000007"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": -3691260000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071956"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": -824589000,
+     "filed": "2026-05-05",
+     "accession": "0001193125-26-206329"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": -1922205000,
+     "filed": "2026-08-04",
+     "accession": "0001588489-26-000005"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": -2679072000,
+     "filed": "2026-11-05",
+     "accession": "0001588489-26-000007"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": -1097616000,
+     "filed": "2026-08-04",
+     "accession": "0001588489-26-000005"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": -756867000,
+     "filed": "2026-11-05",
+     "accession": "0001588489-26-000007"
+    }
+   ]
+  },
+  "BTC": {
+   "cik": 2015034,
+   "facts": [
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 1118695000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071952"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 1868949000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071952"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 441297000,
+     "filed": "2026-05-05",
+     "accession": "0001193125-26-206324"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 724711000,
+     "filed": "2026-08-04",
+     "accession": "0002015034-26-000008"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 1326995000,
+     "filed": "2026-11-05",
+     "accession": "0002015034-26-000010"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 283414000,
+     "filed": "2026-08-04",
+     "accession": "0002015034-26-000008"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 602284000,
+     "filed": "2026-11-05",
+     "accession": "0002015034-26-000010"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 737812000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071952"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 208679000,
+     "filed": "2026-05-05",
+     "accession": "0001193125-26-206324"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 310456000,
+     "filed": "2026-08-04",
+     "accession": "0002015034-26-000008"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 310456000,
+     "filed": "2026-11-05",
+     "accession": "0002015034-26-000010"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 101777000,
+     "filed": "2026-08-04",
+     "accession": "0002015034-26-000008"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 0,
+     "filed": "2026-11-05",
+     "accession": "0002015034-26-000010"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 1131137000,
+     "filed": "2026-02-25",
+     "accession": "0001193125-26-071952"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 232618000,
+     "filed": "2026-05-05",
+     "accession": "0001193125-26-206324"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 414255000,
+     "filed": "2026-08-04",
+     "accession": "0002015034-26-000008"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 1016539000,
+     "filed": "2026-11-05",
+     "accession": "0002015034-26-000010"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 181637000,
+     "filed": "2026-08-04",
+     "accession": "0002015034-26-000008"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 602284000,
+     "filed": "2026-11-05",
+     "accession": "0002015034-26-000010"
+    }
+   ]
+  },
+  "HODL": {
+   "cik": 1838028,
+   "facts": [
+    {
+     "concept": "PayableCommonStockRedeemed",
+     "start": null,
+     "end": "2025-12-31",
+     "value": 6790405,
+     "filed": "2026-03-12",
+     "accession": "0000930413-26-000746"
+    },
+    {
+     "concept": "PayableCommonStockRedeemed",
+     "start": null,
+     "end": "2026-03-31",
+     "value": 0,
+     "filed": "2026-05-14",
+     "accession": "0000930413-26-001608"
+    },
+    {
+     "concept": "PayableCommonStockRedeemed",
+     "start": null,
+     "end": "2026-06-30",
+     "value": 0,
+     "filed": "2026-08-13",
+     "accession": "0000930413-26-002505"
+    },
+    {
+     "concept": "PayableCommonStockRedeemed",
+     "start": null,
+     "end": "2026-09-30",
+     "value": 0,
+     "filed": "2026-11-13",
+     "accession": "0000930413-26-003323"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2025-12-31",
+     "value": 6790405,
+     "filed": "2026-03-12",
+     "accession": "0000930413-26-000746"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2026-03-31",
+     "value": 0,
+     "filed": "2026-05-14",
+     "accession": "0000930413-26-001608"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2026-06-30",
+     "value": 0,
+     "filed": "2026-08-13",
+     "accession": "0000930413-26-002505"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2026-09-30",
+     "value": 0,
+     "filed": "2026-11-13",
+     "accession": "0000930413-26-003323"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 776285157,
+     "filed": "2026-03-12",
+     "accession": "0000930413-26-000746"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 190285770,
+     "filed": "2026-05-14",
+     "accession": "0000930413-26-001608"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 255492816,
+     "filed": "2026-08-13",
+     "accession": "0000930413-26-002505"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 313728736,
+     "filed": "2026-11-13",
+     "accession": "0000930413-26-003323"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 65207046,
+     "filed": "2026-08-13",
+     "accession": "0000930413-26-002505"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 58235920,
+     "filed": "2026-11-13",
+     "accession": "0000930413-26-003323"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 480458287,
+     "filed": "2026-03-12",
+     "accession": "0000930413-26-000746"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 104363656,
+     "filed": "2026-05-14",
+     "accession": "0000930413-26-001608"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 220868358,
+     "filed": "2026-08-13",
+     "accession": "0000930413-26-002505"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 386371759,
+     "filed": "2026-11-13",
+     "accession": "0000930413-26-003323"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 116504702,
+     "filed": "2026-08-13",
+     "accession": "0000930413-26-002505"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 165503401,
+     "filed": "2026-11-13",
+     "accession": "0000930413-26-003323"
+    }
+   ]
+  },
+  "BTCO": {
+   "cik": 1855781,
+   "facts": [
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": -111070498,
+     "filed": "2026-03-02",
+     "accession": "0001193125-26-083572"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 39898623,
+     "filed": "2026-05-07",
+     "accession": "0001193125-26-209710"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": -45384211,
+     "filed": "2026-08-07",
+     "accession": "0001193125-26-338719"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": -55771302,
+     "filed": "2026-11-06",
+     "accession": "0001193125-26-450234"
+    }
+   ]
+  },
+  "EZBC": {
+   "cik": 1992870,
+   "facts": [
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2025-04-01",
+     "end": "2025-12-31",
+     "value": 95769923,
+     "filed": "2026-02-17",
+     "accession": "0001140361-26-005787"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2025-04-01",
+     "end": "2026-03-31",
+     "value": 137011587,
+     "filed": "2026-06-29",
+     "accession": "0001140361-26-026744"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": -48053202,
+     "filed": "2026-08-14",
+     "accession": "0001140361-26-033208"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-04-01",
+     "end": "2026-09-30",
+     "value": -49439275,
+     "filed": "2026-11-13",
+     "accession": "0001140361-26-043701"
+    },
+    {
+     "concept": "ReceivableInvestmentSale",
+     "start": null,
+     "end": "2025-12-31",
+     "value": 5050812,
+     "filed": "2026-02-17",
+     "accession": "0001140361-26-005787"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2025-04-01",
+     "end": "2025-12-31",
+     "value": 177354133,
+     "filed": "2026-02-17",
+     "accession": "0001140361-26-005787"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2025-04-01",
+     "end": "2026-03-31",
+     "value": 246355289,
+     "filed": "2026-06-29",
+     "accession": "0001140361-26-026744"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2025-10-01",
+     "end": "2025-12-31",
+     "value": 28966925,
+     "filed": "2026-02-17",
+     "accession": "0001140361-26-005787"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 5799402,
+     "filed": "2026-08-14",
+     "accession": "0001140361-26-033208"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-04-01",
+     "end": "2026-09-30",
+     "value": 33873448,
+     "filed": "2026-11-13",
+     "accession": "0001140361-26-043701"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 28074046,
+     "filed": "2026-11-13",
+     "accession": "0001140361-26-043701"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2025-04-01",
+     "end": "2025-12-31",
+     "value": 86635022,
+     "filed": "2026-02-17",
+     "accession": "0001140361-26-005787"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2025-04-01",
+     "end": "2026-03-31",
+     "value": 109343702,
+     "filed": "2026-06-29",
+     "accession": "0001140361-26-026744"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2025-10-01",
+     "end": "2025-12-31",
+     "value": 32029773,
+     "filed": "2026-02-17",
+     "accession": "0001140361-26-005787"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 53852604,
+     "filed": "2026-08-14",
+     "accession": "0001140361-26-033208"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-04-01",
+     "end": "2026-09-30",
+     "value": 83312723,
+     "filed": "2026-11-13",
+     "accession": "0001140361-26-043701"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 29460119,
+     "filed": "2026-11-13",
+     "accession": "0001140361-26-043701"
+    }
+   ]
+  },
+  "BRRR": {
+   "cik": 1841175,
+   "facts": [
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 112626368,
+     "filed": "2026-03-10",
+     "accession": "0001999371-26-005527"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 57449667,
+     "filed": "2026-05-12",
+     "accession": "0001999371-26-010552"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 65708126,
+     "filed": "2026-08-12",
+     "accession": "0001999371-26-017701"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 67404422,
+     "filed": "2026-11-12",
+     "accession": "0001999371-26-025200"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 8258459,
+     "filed": "2026-08-12",
+     "accession": "0001999371-26-017701"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 1696296,
+     "filed": "2026-11-12",
+     "accession": "0001999371-26-025200"
+    },
+    {
+     "concept": "StockRepurchasedDuringPeriodValue",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": 383655403,
+     "filed": "2026-03-10",
+     "accession": "0001999371-26-005527"
+    },
+    {
+     "concept": "StockRepurchasedDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 12409871,
+     "filed": "2026-05-12",
+     "accession": "0001999371-26-010552"
+    },
+    {
+     "concept": "StockRepurchasedDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 53365208,
+     "filed": "2026-08-12",
+     "accession": "0001999371-26-017701"
+    },
+    {
+     "concept": "StockRepurchasedDuringPeriodValue",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 65828333,
+     "filed": "2026-11-12",
+     "accession": "0001999371-26-025200"
+    },
+    {
+     "concept": "StockRepurchasedDuringPeriodValue",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": 40955337,
+     "filed": "2026-08-12",
+     "accession": "0001999371-26-017701"
+    },
+    {
+     "concept": "StockRepurchasedDuringPeriodValue",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 12463125,
+     "filed": "2026-11-12",
+     "accession": "0001999371-26-025200"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": -271029035,
+     "filed": "2026-03-10",
+     "accession": "0001999371-26-005527"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 45039796,
+     "filed": "2026-05-12",
+     "accession": "0001999371-26-010552"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 12342918,
+     "filed": "2026-08-12",
+     "accession": "0001999371-26-017701"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 1576089,
+     "filed": "2026-11-12",
+     "accession": "0001999371-26-025200"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-04-01",
+     "end": "2026-06-30",
+     "value": -32696878,
+     "filed": "2026-08-12",
+     "accession": "0001999371-26-017701"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": -10766829,
+     "filed": "2026-11-12",
+     "accession": "0001999371-26-025200"
+    }
+   ]
+  },
+  "BTCW": {
+   "cik": 1850391,
+   "facts": [
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2025-01-01",
+     "end": "2025-12-31",
+     "value": -184160792,
+     "filed": "2026-03-27",
+     "accession": "0001214659-26-003899"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-03-31",
+     "value": 41535359,
+     "filed": "2026-05-13",
+     "accession": "0001214659-26-006093"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-06-30",
+     "value": 52177602,
+     "filed": "2026-08-12",
+     "accession": "0001214659-26-009996"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-01-01",
+     "end": "2026-09-30",
+     "value": 33856839,
+     "filed": "2026-11-13",
+     "accession": "0001214659-26-014148"
+    }
+   ]
+  },
+  "MSBT": {
+   "cik": 2103612,
+   "facts": [
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-04-07",
+     "end": "2026-06-30",
+     "value": 195010754,
+     "filed": "2026-08-13",
+     "accession": "0001104659-26-095885"
+    },
+    {
+     "concept": "NetCashProvidedByUsedInFinancingActivities",
+     "start": "2026-04-07",
+     "end": "2026-09-30",
+     "value": 419896585,
+     "filed": "2026-11-13",
+     "accession": "0001104659-26-127024"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-04-07",
+     "end": "2026-06-30",
+     "value": 371098824,
+     "filed": "2026-08-13",
+     "accession": "0001104659-26-095885"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-04-07",
+     "end": "2026-09-30",
+     "value": 782017305,
+     "filed": "2026-11-13",
+     "accession": "0001104659-26-127024"
+    },
+    {
+     "concept": "StockIssuedDuringPeriodValueNewIssues",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 410918481,
+     "filed": "2026-11-13",
+     "accession": "0001104659-26-127024"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-04-07",
+     "end": "2026-06-30",
+     "value": 5260870,
+     "filed": "2026-08-13",
+     "accession": "0001104659-26-095885"
+    },
+    {
+     "concept": "StockRedeemedOrCalledDuringPeriodValue",
+     "start": "2026-04-07",
+     "end": "2026-09-30",
+     "value": 5260870,
+     "filed": "2026-11-13",
+     "accession": "0001104659-26-127024"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-04-07",
+     "end": "2026-06-30",
+     "value": 298979473,
+     "filed": "2026-08-13",
+     "accession": "0001104659-26-095885"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-04-07",
+     "end": "2026-09-30",
+     "value": 873401462,
+     "filed": "2026-11-13",
+     "accession": "0001104659-26-127024"
+    },
+    {
+     "concept": "StockholdersEquityPeriodIncreaseDecrease",
+     "start": "2026-07-01",
+     "end": "2026-09-30",
+     "value": 574421989,
+     "filed": "2026-11-13",
+     "accession": "0001104659-26-127024"
+    }
+   ]
+  }
+ }
+}

@@ -6,6 +6,7 @@ import json
 import math
 import re
 from collections.abc import Iterable, Mapping
+from decimal import Decimal
 from typing import Any
 
 from bitcoin_lab.compat.arithmetic import as_double
@@ -177,3 +178,8 @@ def _reject_constant(name: str) -> None:
 def loads(text: str) -> Any:
     """Parse strict JSON the way the original does: every number is a double, NaN and Infinity are refused."""
     return normalize(json.loads(text, parse_constant=_reject_constant, parse_int=float))
+
+
+def loads_exact(text: str) -> Any:
+    """Parse strict JSON without loss: integers stay integers and other numbers become ``Decimal``."""
+    return json.loads(text, parse_constant=_reject_constant, parse_float=Decimal)

@@ -8,6 +8,7 @@ import subprocess
 import sys
 
 import bitcoin_lab
+from bitcoin_lab.capabilities import list_capabilities
 from bitcoin_lab.operations import execute_operation, list_operations
 
 command = sys.argv[1]
@@ -36,4 +37,5 @@ assert [r["id"] for r in replies] == [1, 2, 3]
 assert len(replies[1]["result"]["tools"]) == len(list_operations())
 answer = replies[2]["result"]["structuredContent"]
 assert answer == direct
+assert json.loads(run("capabilities")) == list_capabilities()
 print("installed copy works:", bitcoin_lab.__file__)

@@ -16,6 +16,7 @@ Ready for review. The original stays the reference until its owner accepts this 
 | Command line, HTTP and MCP | Match the original's 34 frozen exchanges |
 | Property tests, CI on Linux, Windows and macOS | Done |
 | Fixes for the original's defects | None made. They wait for the owner's decision. |
+| Calculations on real records (funds; more to come) | Apart from the 18 operations, each with its own evidence. See [the guide](docs/operations/capabilities.md) |
 | An outside world that uses the Lab | Version 1, in its own repository: [bitcoin-lab-world](https://github.com/newsbubbles/bitcoin-lab-world) |
 
 ## Where to start a review
@@ -56,6 +57,10 @@ print(day_one.snapshot.state.price_usd, day_one.receipt.flows)
 uv run bitcoin-lab run_scenario '{"scenario":{"preset":"capitulation"}}'
 uv run bitcoin-lab serve    # HTTP, this machine only
 uv run bitcoin-lab mcp      # MCP over standard input and output
+```
+
+```
+uv run bitcoin-lab capabilities    # calculations on real records, apart from the operations above
 ```
 
 [Running the Lab](docs/operations/running.md) has the client settings, limits and speed. The [migration map](docs/migration/migration-map.md) shows where each part of the original went.
