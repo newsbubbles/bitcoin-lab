@@ -11,14 +11,14 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any
 
-from bitcoin_lab.capabilities import funds, loans, miners
+from bitcoin_lab.capabilities import funds, loans, miners, pools
 from bitcoin_lab.capabilities.fields import refuse
 from bitcoin_lab.capabilities.frame import Capability, evidence, run
 
 __all__ = ["CAPABILITIES", "list_capabilities", "run_capability"]
 
 CAPABILITIES: Mapping[str, Capability] = MappingProxyType(
-    {c.name: c for c in (*funds.CAPABILITIES, *miners.CAPABILITIES, *loans.CAPABILITIES)}
+    {c.name: c for family in (funds, miners, loans, pools) for c in family.CAPABILITIES}
 )
 
 

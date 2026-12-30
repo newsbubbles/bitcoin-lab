@@ -223,3 +223,78 @@ assert cash["output"]["free_cash"] is None
 - Each `stock_sold` flow says where its sales fees are, so that they count once.
 - The residual of a cash bridge holds everything that the list of flows left out. It is not explained.
 - On nine reported positions of six companies the mean LTV error is 0.03 percentage points. To count all owned coins would miss by 35 points.
+
+## Trading pools
+
+One pool of the Uniswap v3 kind, in the whole numbers of its contract. `pool_replay` brings a known state forward through a complete list of events. `pool_segment_liquidity` goes the other way: from the amounts and prices of one swap to the liquidity that it traded against. `pool_quote` says what one swap would pay and get.
+
+```python
+from bitcoin_lab.capabilities import run_capability
+
+pool = {
+    "source": "a made-up example",
+    "observed_at": "2026-10-01T00:00:00Z",
+    "available_at": "2026-10-01T00:00:00Z",
+    "chain": "ethereum",
+    "pool": "the address of the pool",
+    "fee": 3000,
+    "tick_spacing": 60,
+}
+state = {
+    "block": 100,
+    "price": "79228162514264337593543950336",
+    "tick": 0,
+    "liquidity": "6000000000000000000",
+    "ticks_from": -6000,
+    "ticks_to": 6000,
+    "ticks": [
+        {"tick": -6000, "gross": "1000000000000000000", "net": "1000000000000000000"},
+        {"tick": -60, "gross": "5000000000000000000", "net": "5000000000000000000"},
+        {"tick": 60, "gross": "5000000000000000000", "net": "-5000000000000000000"},
+        {"tick": 6000, "gross": "1000000000000000000", "net": "-1000000000000000000"},
+    ],
+}
+trade = {"direction": "token0_in", "exact": "in", "amount": "1000000000000000"}
+quote = run_capability("pool_quote", {**pool, "state": state, **trade})["output"]
+assert quote["amount_out"] == "996834359357286"
+
+swap = {
+    "kind": "swap",
+    "block": 101,
+    "log": 7,
+    "amount0": quote["amount_in"],
+    "amount1": "-" + quote["amount_out"],
+    "price": quote["price_after"],
+    "tick": int(quote["tick_after"]),
+    "liquidity": quote["liquidity_after"],
+}
+history = {"from_block": 101, "to_block": 150, "complete_because": "all logs of the pool were read"}
+after = run_capability("pool_replay", {**pool, "anchor": state, "history": history, "events": [swap]})
+assert after["output"]["price"] == quote["price_after"]
+assert after["coverage"]["blocks_since_anchor"] == "50"
+
+hidden = run_capability(
+    "pool_segment_liquidity",
+    {
+        **pool,
+        "direction": "token0_in",
+        "amount_in": quote["amount_in"],
+        "amount_out": quote["amount_out"],
+        "price_before": state["price"],
+        "price_after": quote["price_after"],
+        "crossed_ticks": [],
+    },
+)
+found = hidden["output"]["liquidity_after"]
+assert int(found["low"]) <= 6 * 10**18 <= int(found["high"])
+```
+
+- A `price` is the square root of token1 per token0, times 2**96, as the contract stores it. Amounts and liquidity are raw whole numbers. The decimals of the tokens play no part.
+- The replay needs every swap, mint and burn between the two blocks. Each one is recalculated, and one that does not fit is refused.
+- **A missing swap shows. A missing mint or burn often does not.** In a check on real events, 27 of 60 were not seen, because the price never came to their ticks. Say in `complete_because` how you know that the list is complete.
+- `ticks_from` and `ticks_to` say where every tick is known. A swap that leaves this part is taken from its event and counted as `event_only`. A quote that leaves it is refused.
+- A hidden liquidity is a range that allows for every rounding of the contract. If `crossed_ticks` is left out, the answer exists only for a move between two neighbouring ticks.
+- With several segments, a range can be very wide. It holds the true value, but its middle is not an estimate.
+- A swap that did not move the price says nothing about the liquidity, and is refused.
+- A quote is for one pool, as the first trade after a known block. It is not the depth of the market.
+- On three real pools all 2,914 events and three independently read end states agree to the last unit.

@@ -27,6 +27,18 @@ def folder() -> Path:
     return path
 
 
+def _read(request: urllib.request.Request) -> bytes:
+    """Free servers sometimes do not answer. Ask up to five times, more slowly each time."""
+    for attempt in range(1, 6):
+        try:
+            with urllib.request.urlopen(request, timeout=20) as reply:
+                return bytes(reply.read())
+        except TimeoutError:
+            print("no answer, attempt", attempt, flush=True)
+            time.sleep(2 * attempt)
+    raise TimeoutError(request.full_url)
+
+
 def get(url: str, body: Any = None) -> bytes:
     """GET, or POST when there is a body. An answer that is already in the folder is not asked for again."""
     sent = None if body is None else json.dumps(body).encode()
@@ -36,8 +48,7 @@ def get(url: str, body: Any = None) -> bytes:
         time.sleep(PAUSE_SECONDS)
         headers = {"User-Agent": AGENT} | ({"Content-Type": "application/json"} if sent else {})
         request = urllib.request.Request(url, data=sent, headers=headers)
-        with urllib.request.urlopen(request, timeout=60) as reply:
-            kept.write_bytes(reply.read())
+        kept.write_bytes(_read(request))
     return kept.read_bytes()
 
 

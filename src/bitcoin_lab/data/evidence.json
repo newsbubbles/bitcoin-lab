@@ -254,5 +254,122 @@
       "The dividend range holds only if the share count moved in one direction between two weekly notices. The later notice was not known on the record day.",
       "The bridge uses gross sale proceeds and the issuance costs as a separate line."
     ]
+  },
+  "pool_replay": {
+    "status": "checked",
+    "checks": [
+      {
+        "what": "Amounts, price, tick and liquidity of every event, calculated from the state before it, against what the contract recorded",
+        "sample": "USDC/WETH 0.05%, WBTC/WETH 0.3% and USDC/USDT 0.01% on Ethereum, from block 26,700,001 for 1,500, 20,000 and 3,000 blocks. The start block was chosen before any event was read",
+        "result": "All 2,731 swaps and all 183 mints and burns agree to the last unit. No refusals, and no swap left the known ticks"
+      },
+      {
+        "what": "Price, tick and active liquidity at the end, against the state that a second node reports",
+        "sample": "The last block of each of the three histories",
+        "result": "All nine numbers are the same"
+      },
+      {
+        "what": "One event left out on purpose",
+        "sample": "20 swaps and 20 mints or burns of each pool, picked at random",
+        "result": "All 60 missing swaps are refused. Of the 60 missing mints or burns, 33 are refused and 27 are not seen"
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Contract events, and the state at the start of the block range, from Ethereum mainnet through one public node",
+        "url": "https://rpc.mevblocker.io",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/pool_events.json"
+      },
+      {
+        "publisher": "State at the end of the block range, read through a node of another operator",
+        "url": "https://eth.drpc.org",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/pool_events.json"
+      }
+    ],
+    "limits": [
+      "The replay does not prove that a history is complete. Almost half of the missing mints and burns in the check were not seen, because the price never came to their ticks. The ticks in the answer are then wrong.",
+      "The events record the price and the liquidity after each swap. So the check tests the arithmetic and the order of the events. It is not a forecast of a later state.",
+      "The second node was asked for price, tick and active liquidity, not for the ticks away from the price.",
+      "The liquidity of a mint or burn is checked only as closely as its two amounts are rounded.",
+      "Three pools of one version on one chain, and one short period. Nothing is known about pools with other code, tokens that take a fee, or other times."
+    ]
+  },
+  "pool_segment_liquidity": {
+    "status": "checked",
+    "checks": [
+      {
+        "what": "Liquidity at the end of a swap, without a list of passed ticks, against the liquidity that the contract recorded. The calculation never got that number",
+        "sample": "All 2,731 swaps of the three histories. Nothing was fitted",
+        "result": "2,350 answered and 381 refused as not settled. All 2,350 ranges hold the true value, and all are within 1%. The liquidity of the swap before is within 1% in 2,342 of the same swaps"
+      },
+      {
+        "what": "The same with the list of passed ticks",
+        "sample": "All 2,731 swaps",
+        "result": "All answered, and all ranges hold the true value. The middle of the range is within 1% in 2,669 swaps, the swap before in 2,646"
+      },
+      {
+        "what": "The same with the list and the liquidity just before the swap",
+        "sample": "All 2,731 swaps",
+        "result": "All answered, and all ranges hold the true value. The middle is within 1% in 2,716 swaps"
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Contract events, and the state at the start of the block range, from Ethereum mainnet through one public node",
+        "url": "https://rpc.mevblocker.io",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/pool_events.json"
+      },
+      {
+        "publisher": "State at the end of the block range, read through a node of another operator",
+        "url": "https://eth.drpc.org",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/pool_events.json"
+      }
+    ],
+    "limits": [
+      "With several segments the last one can be tiny, and its range very wide. The middle of such a range is not an estimate: the largest miss was 69 times the true value, and the mean miss is then worse than that of the swap before. Use the range.",
+      "Liquidity mostly does not change from one swap to the next. In a quiet pool the liquidity of the swap before is almost as good.",
+      "The list of passed ticks came from the complete history of the pool. A wrong or incomplete list can give a wrong range.",
+      "A swap event of this contract already contains the liquidity after it. The calculation is of use where that number is missing, or as a check on it.",
+      "Three pools of one version on one chain, and one short period. Nothing is known about pools with other code, tokens that take a fee, or other times."
+    ]
+  },
+  "pool_quote": {
+    "status": "checked",
+    "checks": [
+      {
+        "what": "What a swap pays out, from the state just before it, against what the contract paid",
+        "sample": "Every 40th swap of the three histories, 68 swaps",
+        "result": "66 agree to the last unit. The other 2 are within one part in 100 million: the event does not say which side the trader fixed"
+      },
+      {
+        "what": "The same with a simple rival: the price before the swap less the fee",
+        "sample": "The same 68 swaps",
+        "result": "Mean error up to 0.014% by pool, largest 0.10%"
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Contract events, and the state at the start of the block range, from Ethereum mainnet through one public node",
+        "url": "https://rpc.mevblocker.io",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/pool_events.json"
+      },
+      {
+        "publisher": "State at the end of the block range, read through a node of another operator",
+        "url": "https://eth.drpc.org",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/pool_events.json"
+      }
+    ],
+    "limits": [
+      "The state was the one directly before each real swap. A real trader does not know which trades come first, so real results differ from a quote.",
+      "Real swaps that went through were small next to these pools. The check says little about very large ones.",
+      "One pool only. Not the depth of the market, not a price impact, and without gas.",
+      "Three pools of one version on one chain, and one short period. Nothing is known about pools with other code, tokens that take a fee, or other times."
+    ]
   }
 }
