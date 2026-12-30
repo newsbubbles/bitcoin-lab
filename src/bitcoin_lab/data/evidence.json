@@ -134,5 +134,102 @@
       "Large listed miners, 2024 to 2026. Nothing is known about small miners, private pools or other years.",
       "The fees of a month are averages of the block service times the number of blocks. For the one month that we also read block by block, this moves the reward by less than 0.01%."
     ]
+  },
+  "loan_balance": {
+    "status": "checked",
+    "checks": [
+      {
+        "what": "Interest of one loan, against the amount that the company states for it",
+        "sample": "KULR second drawdown, 2026-03-27 to 2026-03-31, and Semler's Coinbase loan, 2025-09-25 to 2025-09-30",
+        "result": "Both agree within the rounding of the filing ($1 and $1,000) with actual/365 days and the last day counted. Actual/360 misses the KULR amount"
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Quarterly reports and notices of the companies, as copied by stocktitan.net; each row has its page",
+        "url": "https://github.com/newsbubbles/bitcoin-lab/blob/main/tests/capabilities/fixtures/loan_records.json",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/loan_records.json"
+      }
+    ],
+    "limits": [
+      "Two loans over five and six days, one rate each and no repayment. Repayments, rate changes and interest added to principal are checked only on made-up cases.",
+      "The filings do not name the day count. We found actual/365 because it fits, so for that choice this is a fit and not a test.",
+      "KULR's repayments in 2025 have no exact dates in the filings, so that loan is not in the check."
+    ]
+  },
+  "collateral_position": {
+    "status": "checked",
+    "checks": [
+      {
+        "what": "LTV from the pledged coins at an independent price, against principal over the fair value that the company reports",
+        "sample": "9 positions of 6 companies, 2025-09-30 to 2026-09-30",
+        "result": "Mean absolute error 0.031 percentage points. No refusals"
+      },
+      {
+        "what": "The same, but with all owned coins as collateral",
+        "sample": "The 4 positions whose filing gives all owned coins",
+        "result": "Mean absolute error 35.02 points"
+      },
+      {
+        "what": "LTV that a company states itself",
+        "sample": "USBC, 2026-07-31",
+        "result": "Agrees with 59.8% to the printed digit"
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Quarterly reports and notices of the companies, as copied by stocktitan.net; each row has its page",
+        "url": "https://github.com/newsbubbles/bitcoin-lab/blob/main/tests/capabilities/fixtures/loan_records.json",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/loan_records.json"
+      },
+      {
+        "publisher": "Coinbase Exchange, daily close of BTC-USD at 24:00 UTC",
+        "url": "https://api.exchange.coinbase.com/products/BTC-USD/candles",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/loan_checks.json"
+      }
+    ],
+    "limits": [
+      "The debt in the check is principal only. Unpaid interest is not in the filings for each date.",
+      "Reported fair value is itself coins times a market price. So the check tests which coins count, the clock and the price source. It does not test what a sale would bring.",
+      "Levels, notice and top-ups are not checked: no company reported a margin call with its amount.",
+      "Part of Hut 8's pledged coins also secures call options."
+    ]
+  },
+  "cash_bridge": {
+    "status": "checked",
+    "checks": [
+      {
+        "what": "Daily dividends from declared rates and weekly share counts on the payment clock, against dividends paid in the cash flow statement",
+        "sample": "Strive, 64 payment days, third quarter of 2026",
+        "result": "$28.70m reported, inside the calculated $28.55m to $29.50m. The last share count for the whole quarter gives 47% too much"
+      },
+      {
+        "what": "Cash at the end from the named flows, against reported cash",
+        "sample": "Strive, from 2025-12-31 to three later quarter ends",
+        "result": "Residuals $0.479m, $2.173m and $3.688m, on cash changes of $27.6m, $78.0m and $217.9m"
+      }
+    ],
+    "sources": [
+      {
+        "publisher": "Quarterly reports and notices of the companies, as copied by stocktitan.net; each row has its page",
+        "url": "https://github.com/newsbubbles/bitcoin-lab/blob/main/tests/capabilities/fixtures/loan_records.json",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/loan_records.json"
+      },
+      {
+        "publisher": "Company facts of the US Securities and Exchange Commission",
+        "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001920406.json",
+        "retrieved": "2026-12-30",
+        "fixture": "tests/capabilities/fixtures/loan_checks.json"
+      }
+    ],
+    "limits": [
+      "One company. The three windows share a start, so they are not three separate tests.",
+      "The flows and the closing cash come from one cash flow statement, which balances by design. The residuals show which investing flows our list left out, not an error of the filing.",
+      "The filing gives totals, not payment days. For these three bridges the last day stands for the whole window."
+    ]
   }
 }

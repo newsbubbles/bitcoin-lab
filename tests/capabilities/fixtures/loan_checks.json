@@ -1,0 +1,311 @@
+{
+ "prices": {
+  "source": "https://api.exchange.coinbase.com/products/BTC-USD/candles",
+  "at": "24:00 UTC",
+  "usd": {
+   "2025-09-30": "114067.71",
+   "2026-03-31": "68221.85",
+   "2026-06-30": "58523.93",
+   "2026-07-31": "62825.9",
+   "2026-09-30": "83556.14"
+  }
+ },
+ "strive": [
+  {
+   "concept": "CashAcquiredFromAcquisition",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "value": 3513000,
+   "filed": "2026-05-14",
+   "accession": "0001628280-26-034805"
+  },
+  {
+   "concept": "CashAcquiredFromAcquisition",
+   "start": "2026-01-01",
+   "end": "2026-06-30",
+   "value": 3513000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "CashAcquiredFromAcquisition",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": 3513000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "CashAndCashEquivalentsAtCarryingValue",
+   "start": null,
+   "end": "2025-12-31",
+   "value": 67499000,
+   "filed": "2026-03-19",
+   "accession": "0001628280-26-019879"
+  },
+  {
+   "concept": "CashAndCashEquivalentsAtCarryingValue",
+   "start": null,
+   "end": "2026-03-31",
+   "value": 95092000,
+   "filed": "2026-05-14",
+   "accession": "0001628280-26-034805"
+  },
+  {
+   "concept": "CashAndCashEquivalentsAtCarryingValue",
+   "start": null,
+   "end": "2026-06-30",
+   "value": 145466000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "CashAndCashEquivalentsAtCarryingValue",
+   "start": null,
+   "end": "2026-09-30",
+   "value": 285405000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "NetCashProvidedByUsedInOperatingActivities",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "value": -30989000,
+   "filed": "2026-05-14",
+   "accession": "0001628280-26-034805"
+  },
+  {
+   "concept": "NetCashProvidedByUsedInOperatingActivities",
+   "start": "2026-01-01",
+   "end": "2026-06-30",
+   "value": -39400000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "NetCashProvidedByUsedInOperatingActivities",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": -49523000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "PaymentForAcquisitionCryptoAsset",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "value": 77282000,
+   "filed": "2026-05-14",
+   "accession": "0001628280-26-034805"
+  },
+  {
+   "concept": "PaymentForAcquisitionCryptoAsset",
+   "start": "2026-01-01",
+   "end": "2026-06-30",
+   "value": 540556000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "PaymentForAcquisitionCryptoAsset",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": 1182412000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "PaymentsOfDividendsPreferredStockAndPreferenceStock",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "value": 10861000,
+   "filed": "2026-05-14",
+   "accession": "0001628280-26-034805"
+  },
+  {
+   "concept": "PaymentsOfDividendsPreferredStockAndPreferenceStock",
+   "start": "2026-01-01",
+   "end": "2026-06-30",
+   "value": 33224000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "PaymentsOfDividendsPreferredStockAndPreferenceStock",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": 61925000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "PaymentsOfStockIssuanceCosts",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "value": 10820000,
+   "filed": "2026-05-14",
+   "accession": "0001628280-26-034805"
+  },
+  {
+   "concept": "PaymentsOfStockIssuanceCosts",
+   "start": "2026-01-01",
+   "end": "2026-06-30",
+   "value": 14943000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "PaymentsOfStockIssuanceCosts",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": 18157000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "PaymentsRelatedToTaxWithholdingForShareBasedCompensation",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "value": 388000,
+   "filed": "2026-05-14",
+   "accession": "0001628280-26-034805"
+  },
+  {
+   "concept": "PaymentsRelatedToTaxWithholdingForShareBasedCompensation",
+   "start": "2026-01-01",
+   "end": "2026-06-30",
+   "value": 525000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "PaymentsRelatedToTaxWithholdingForShareBasedCompensation",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": 37000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "PaymentsToAcquireEquitySecuritiesFvNi",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "value": 50499000,
+   "filed": "2026-05-14",
+   "accession": "0001628280-26-034805"
+  },
+  {
+   "concept": "PaymentsToAcquireEquitySecuritiesFvNi",
+   "start": "2026-01-01",
+   "end": "2026-06-30",
+   "value": 50499000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "PaymentsToAcquireEquitySecuritiesFvNi",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": 50499000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "ProceedsFromIssuanceOfCommonStock",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "value": 94953000,
+   "filed": "2026-05-14",
+   "accession": "0001628280-26-034805"
+  },
+  {
+   "concept": "ProceedsFromIssuanceOfCommonStock",
+   "start": "2026-01-01",
+   "end": "2026-06-30",
+   "value": 306248000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "ProceedsFromIssuanceOfCommonStock",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": 577867000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "ProceedsFromIssuanceOfPreferredStockAndPreferenceStock",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "value": 129797000,
+   "filed": "2026-05-14",
+   "accession": "0001628280-26-034805"
+  },
+  {
+   "concept": "ProceedsFromIssuanceOfPreferredStockAndPreferenceStock",
+   "start": "2026-01-01",
+   "end": "2026-06-30",
+   "value": 475460000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "ProceedsFromIssuanceOfPreferredStockAndPreferenceStock",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": 986621000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "ProceedsFromWarrantExercises",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": 39050000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "RepaymentsOfConvertibleDebt",
+   "start": "2026-01-01",
+   "end": "2026-03-31",
+   "value": 20310000,
+   "filed": "2026-05-14",
+   "accession": "0001628280-26-034805"
+  },
+  {
+   "concept": "RepaymentsOfConvertibleDebt",
+   "start": "2026-01-01",
+   "end": "2026-06-30",
+   "value": 20310000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "RepaymentsOfConvertibleDebt",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": 20310000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  },
+  {
+   "concept": "RepaymentsOfNotesPayable",
+   "start": "2026-01-01",
+   "end": "2026-06-30",
+   "value": 9970000,
+   "filed": "2026-08-10",
+   "accession": "0001628280-26-054985"
+  },
+  {
+   "concept": "RepaymentsOfNotesPayable",
+   "start": "2026-01-01",
+   "end": "2026-09-30",
+   "value": 9970000,
+   "filed": "2026-11-06",
+   "accession": "0001628280-26-071332"
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "about": "Numbers as companies printed them. The pages are copies of SEC filings on stocktitan.net. Checked by tools/evidence/loan_records.py.",
+ "retrieved": "2026-12-30",
+ "collateral": [
+  {"company": "Semler", "at": "2025-09-30", "principal": "20000000", "principal_words": "20,000", "pledged_btc": "315", "fair_value": "35928000", "value_words": "35,928", "value_step": "1000", "start_ltv": "0.64", "start_words": "156.25", "page": "SMLR/10-q-semler-scientific-inc-quarterly-earnings-report-02b75f007c5f"},
+  {"company": "Riot", "at": "2025-09-30", "principal": "200000000", "principal_words": "200.0 million", "pledged_btc": "3300", "fair_value": "376423000", "value_words": "376,423", "value_step": "1000", "owned_btc": "19287", "page": "RIOT/10-q-riot-platforms-inc-quarterly-earnings-report-80dcf961df3b"},
+  {"company": "Empery", "at": "2026-03-31", "principal": "45000000", "principal_words": "45.0 million", "pledged_btc": "1096", "fair_value": "74800000", "value_words": "74.8 million", "value_step": "100000", "owned_btc": "2989.4", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-6d460afd85a9"},
+  {"company": "Empery", "at": "2026-06-30", "principal": "55000000", "principal_words": "55.0 million", "pledged_btc": "1539", "fair_value": "90100000", "value_words": "90.1 million", "value_step": "100000", "owned_btc": "2914", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-7aacdd85b126"},
+  {"company": "KULR", "at": "2026-06-30", "principal": "20000000", "principal_words": "20,000,000", "pledged_btc": "565", "fair_value": "33083010", "value_words": "33,083,010", "value_step": "1", "owned_btc": "1091.69", "start_ltv": "0.64", "page": "KULR/10-q-kulr-technology-group-inc-quarterly-earnings-report-3f123195a4f1"},
+  {"company": "USBC", "at": "2026-07-31", "principal": "18000000", "principal_words": "18.0 million", "pledged_btc": "479", "fair_value": "30100000", "value_words": "30.1 million", "value_step": "100000", "stated_ltv": "0.598", "stated_words": "59.8", "page": "USBC/10-q-usbc-inc-quarterly-earnings-report-c33f3277b938"},
+  {"company": "Empery", "at": "2026-09-30", "principal": "35000000", "principal_words": "35.0 million", "pledged_btc": "765", "fair_value": "63927546", "value_words": "63,927,546", "value_step": "1", "page": "EMPD/10-q-empery-digital-inc-quarterly-earnings-report-6b6dc75a5953"},
+  {"company": "Hut 8", "at": "2026-09-30", "principal": "200000000", "principal_words": "200.0 million", "pledged_btc": "4850", "fair_value": "404600000", "value_words": "404.6 million", "value_step": "100000", "note": "Part of these coins also secures call options.", "page": "HUT/10-q-hut-8-corp-quarterly-earnings-report-dcd6e68b046e"},
+  {"company": "USBC", "at": "2026-09-30", "principal": "21000000", "principal_words": "21,000,000", "pledged_btc": "479", "fair_value": "40100000", "value_words": "40.1 million", "value_step": "100000", "page": "USBC/10-q-usbc-inc-quarterly-earnings-report-fb14555f08bf"}
+ ],
+ "interest": [
+  {"company": "KULR", "loan": "second drawdown", "from": "2026-03-27", "through": "2026-03-31", "principal": "5000000", "yearly_rate": "0.07", "interest": "4795", "words": "4,795", "step": "1", "page": "KULR/10-q-kulr-technology-group-inc-quarterly-earnings-report-1910a75b6b5a"},
+  {"company": "Semler", "loan": "Coinbase loan", "from": "2025-09-25", "through": "2025-09-30", "principal": "20000000", "yearly_rate": "0.10", "interest": "33000", "words": "accrued interest of $ 33 for", "step": "1000", "page": "SMLR/10-q-semler-scientific-inc-quarterly-earnings-report-02b75f007c5f"}
+ ],
+ "dividends": {
+  "company": "Strive",
+  "security": "SATA preferred stock",
+  "rule": "Each business day is a payment day. The record day is the business day before it.",
+  "holidays": ["2026-07-03", "2026-09-07"],
+  "months": [
+   {"month": "2026-07", "per_share": "0.0493", "days": 22, "page": "ASST/8-k-strive-inc-reports-material-event-2a5159ce9394"},
+   {"month": "2026-08", "per_share": "0.0516", "days": 21, "page": "ASST/8-k-strive-inc-reports-material-event-f7861561cf4c"},
+   {"month": "2026-09", "per_share": "0.0516", "days": 21, "page": "ASST/8-k-strive-inc-reports-material-event-05a4bc495afa"}
+  ],
+  "shares": [
+   {"at": "2026-06-30", "count": "7,829,502", "page": "ASST/8-k-strive-inc-reports-material-event-80d94e08781f"},
+   {"at": "2026-08-14", "count": "7,829,502", "page": "ASST/8-k-strive-inc-reports-material-event-0b65e8fb95d9"},
+   {"at": "2026-08-21", "count": "8,270,815", "page": "ASST/8-k-strive-inc-reports-material-event-7b254afa77b3"},
+   {"at": "2026-08-28", "count": "9,073,914", "page": "ASST/8-k-strive-inc-reports-material-event-7b254afa77b3"},
+   {"at": "2026-09-04", "count": "9,995,425", "page": "ASST/8-k-strive-inc-reports-material-event-52955ad7d43a"},
+   {"at": "2026-09-11", "count": "10,397,966", "page": "ASST/8-k-strive-inc-reports-material-event-52955ad7d43a"},
+   {"at": "2026-09-18", "count": "11,184,160", "page": "ASST/8-k-strive-inc-reports-material-event-a55301888f95"},
+   {"at": "2026-09-25", "count": "12,193,180", "page": "ASST/8-k-strive-inc-reports-material-event-5b99e1ad7d3c"},
+   {"at": "2026-09-30", "count": "12,940,621", "page": "ASST/8-k-strive-inc-reports-material-event-5b99e1ad7d3c"}
+  ]
+ }
+}

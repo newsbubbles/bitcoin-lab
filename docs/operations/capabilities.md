@@ -134,3 +134,81 @@ assert back["output"]["expected_btc"].startswith("621.48")
 - Three ways to give the network's hash rate: `difficulty_time` (what a steady machine can expect), `difficulty_work` (work of the blocks that were found) and `reported_average` (a number that somebody published).
 - If the reported hash rate comes from production, the comparison is circular. The answer says so, or says that it is not known.
 - On 48 real miner-months the mean error is 0.47%. Read the limits in `evidence` first: the reports may use the same paid work.
+
+## Company loans and cash
+
+`loan_balance` follows one loan through its dated draws, payments and rates. `collateral_position` gives loan-to-value (LTV) from the pledged coins at one moment. `cash_bridge` goes from the cash at the start of a window to the cash at its end.
+
+```python
+from bitcoin_lab.capabilities import run_capability
+
+clocks = {"observed_at": "2026-07-01T00:00:00Z", "available_at": "2026-08-13T20:00:00Z"}
+loan = run_capability(
+    "loan_balance",
+    {
+        "source": "quarterly report of the company",
+        "loan": "KULR, second drawdown",
+        "currency": "USD",
+        "unit": "dollars",
+        "start": "2026-03-27",
+        "end": "2026-04-01",
+        "opening_principal": "5000000",
+        "opening_interest": "0",
+        "day_count": "actual/365",
+        "rates": [{"from": "2026-03-27", "yearly_rate": "0.07"}],
+        "events": [],
+        "reported_interest": {"low": "4794.5", "high": "4795.5"},
+        **clocks,
+    },
+)
+assert loan["output"]["interest_of_window"].startswith("4794.52")
+
+at = "2026-06-30T23:59:59Z"
+position = run_capability(
+    "collateral_position",
+    {
+        "source": "quarterly report of the company, and a public price",
+        "loan": "KULR, credit facility",
+        "debt": {"amount": "20000000", "currency": "USD", "at": at},
+        "mark": {"price": "58523.93", "currency": "USD", "at": at},
+        "lots": [
+            {"name": "pledged", "btc": "565", "status": "pledged_eligible", "haircut": "0", "at": at},
+            {"name": "free", "btc": "526.69", "status": "unpledged", "haircut": "0", "at": at},
+        ],
+        "levels": [],
+        **clocks,
+    },
+)
+assert position["output"]["ltv"].startswith("0.604")
+assert "No contract level was given" in position["unresolved"][0]
+
+cash = run_capability(
+    "cash_bridge",
+    {
+        "source": "a made-up example",
+        "company": "Example Corp",
+        "currency": "USD",
+        "unit": "millions of dollars",
+        "start": "2026-03-31",
+        "end": "2026-06-30",
+        "opening_cash": "100",
+        "restricted_at_end": "5",
+        "committed_at_end": None,
+        "flows": [
+            {"kind": "stock_sold", "label": "at the market", "amount": "50", "settled_on": "2026-05-01"},
+            {"kind": "interest_paid", "label": "June", "amount": "3", "settled_on": None},
+        ],
+        **clocks,
+    },
+)
+assert cash["output"]["closing_cash"] == {"low": "147", "high": "150"}
+assert cash["output"]["free_cash"] is None
+```
+
+- Interest runs from `start` up to `end`, and `end` does not count itself. If a contract also counts the last day, give the day after it.
+- Coins that the company owns but did not pledge are never collateral.
+- Without a level from the real contract, no answer says that a top-up is due. A `what_if` level only shows the distance.
+- A dividend moves cash on its payment day. If that day is not known, the answer is a range that starts at zero.
+- Restricted and promised cash is not free cash. If one of the two is not known, `free_cash` is null.
+- The residual of a cash bridge holds everything that the list of flows left out. It is not explained.
+- On nine reported positions of six companies the mean LTV error is 0.03 percentage points. To count all owned coins would miss by 35 points.
